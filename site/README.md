@@ -15,7 +15,7 @@ bun run preview             # serve dist/ like the asset server, 0.0.0.0:4410
 ## Deploying to the Sproutboat Cloud
 
 The site is the `ikada-site` app of the `sproutboat` team, served at `sproutboat.com/ikada`. `bun run deploy` builds `dist/` and runs `sproutboat deploy`
-(`sproutboat.jsonc` is the only config) with a team key in `SPROUTBOAT_API_TOKEN`: the CLI uploads the source of the redirect module (`src/sprout.js`) for the
+(`wrangler.jsonc` is the only config) with a team key in `SPROUTBOAT_API_TOKEN`: the CLI uploads the source of the redirect module (`src/sprout.js`) for the
 Cloud's own builder to compile, and `dist/` to the Cloud's asset store, where the edge serves it (the pages are not part of the module). The Cloud keeps
 the source of what runs, so a generation swap prebuilds the app for the next runtime like any other (`docs/swap.md` in sproutboat/cloud). The route
 `sproutboat.com/ikada` and the limits (`memory_mb` 64, `wall_ms` 10000) are set on the app once and kept by every deploy.
@@ -58,7 +58,7 @@ the source of what runs, so a generation swap prebuilds the app for the next run
 
 ## Deploying
 
-The site is its own Sproutboat app, `ikada-site` (`sproutboat.jsonc`, `src/sprout.js`). Its build sits under
+The site is its own Sproutboat app, `ikada-site` (`wrangler.jsonc`, `src/sprout.js`). Its build sits under
 `dist/ikada`, so the files have the same paths they are served from. sproutboat.com reaches it over a service
 binding: the sproutboat.com sprout sends `/ikada` and `/ikada/*` to `env.IKADA.fetch(request)`.
 
