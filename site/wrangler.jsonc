@@ -6,7 +6,8 @@
   "$schema": "https://sproutboat.com/schema.json",
   "name": "ikada-site",
   "main": "src/sprout.js",
-  "compatibility_date": "2026-08-31",
+  // 2026-11-22 or later: the module reads assets from the Cloud's asset store instead of baking them.
+  "compatibility_date": "2026-11-22",
   // Served on its own domain only: no <app>.<team>.sproutboat.app address (as Wrangler workers_dev = false; CLI 0.59.0).
   "workers_dev": false,
   "assets": {
@@ -15,6 +16,6 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     // only the bare paths need the handler (redirect to /ikada/); files serve from the asset store
-    "run_sprout_first": ["/", "/ikada"],
+    "run_worker_first": ["/", "/ikada"],
   },
 }
