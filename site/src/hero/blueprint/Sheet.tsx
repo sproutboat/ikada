@@ -852,7 +852,7 @@ export function Sheet({
               1. EACH NUMBERED PART IS A COMPONENT OF @SPROUTBOAT/IKADA.
             </Tx>
             <Tx x={hintX + 56} y={hintY - 3} cls="hint" dl={B0 + 1940}>
-              2. Hover a part. It is the real component, not a picture.
+              2. Hover a part. It is the real component.
             </Tx>
           </g>
         )}

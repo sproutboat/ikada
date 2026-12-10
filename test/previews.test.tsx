@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const dir = join(import.meta.dir, "../site/src/examples");
 
-// The overview's tiles claim to be the real components ("Press anything"). A controlled component given a fixed value and
+// The overview's tiles claim to be the real components ("Live components"). A controlled component given a fixed value and
 // a no-op handler looks right and does nothing when pressed (the segmented control and the pagination tile did exactly that).
 describe("the overview tiles are live", () => {
   test("no example gives a controlled prop a no-op handler", () => {
