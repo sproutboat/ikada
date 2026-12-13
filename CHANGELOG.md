@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **A teal accent: `teal-fg`, `teal-soft` and `teal-dot`** (Tailwind `bg-teal-dot`, `text-teal-fg` and so on, dark and light). A fifth hue (200) for telling parts, series or tags apart in a figure; it carries no status meaning. Contrast is asserted like the other families (text 4.5:1 on surface, canvas, floating layers and its soft fill; the dot 3:1 on surface, canvas and well), and a test keeps it at least 45 degrees from green and amber and 40 from blue.
+
 ### Fixed
 
 - **The desktop `Sidebar` shifted its icons when it overflowed with always-on scrollbars.** A window shorter than the sidebar gave it a 15px scrollbar that narrowed the content box (rail icons moved left 7.5px, header icons 15px). Its own scrollbar is hidden now; wheel, touch and keyboard still scroll it.

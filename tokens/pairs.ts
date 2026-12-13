@@ -25,6 +25,7 @@ const statusFamilies = [
   { name: "warn", fg: "warn-fg", soft: "warn-soft" },
   { name: "danger", fg: "danger-fg", soft: "danger-soft" },
   { name: "info", fg: "info-fg", soft: "info-soft" },
+  { name: "teal", fg: "teal-fg", soft: "teal-soft" },
   { name: "neutral", fg: "neutral-fg", soft: "neutral-soft" },
 ] as const;
 /** Where a control edge, a dot or a chart mark can sit. */
@@ -75,6 +76,7 @@ export const pairs: Pair[] = [
     pair("warn-dot", bg, "ui", "Warning dot"),
     pair("danger-dot", bg, "ui", "Error dot"),
     pair("info-dot", bg, "ui", "Info dot"),
+    pair("teal-dot", bg, "ui", "Teal accent dot"),
     pair("neutral-dot", bg, "ui", "Idle and unknown dot"),
   ]),
   ...focusSurfaces.map((bg) => pair("focus", bg, "ui", "Focus ring")),

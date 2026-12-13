@@ -52,6 +52,22 @@ describe("contrast", () => {
     }
   });
 
+  test("teal is its own hue: 190 to 215 degrees, at least 45 from green and amber and 40 from blue", () => {
+    for (const theme of [dark, light]) {
+      for (const n of ["teal-fg", "teal-soft", "teal-dot"] as const) {
+        const h = hueOf(theme[n]);
+        expect(h).toBeGreaterThanOrEqual(190);
+        expect(h).toBeLessThanOrEqual(215);
+        for (const other of ["brand-dot", "warn-dot"] as const) {
+          const gap = Math.abs(((h - hueOf(theme[other]) + 540) % 360) - 180);
+          expect(gap, `${n} against ${other}`).toBeGreaterThanOrEqual(45);
+        }
+        const gapBlue = Math.abs(((h - hueOf(theme["info-dot"]) + 540) % 360) - 180);
+        expect(gapBlue, `${n} against info-dot`).toBeGreaterThanOrEqual(40);
+      }
+    }
+  });
+
   test("danger and the 5xx and error marks are red, never amber", () => {
     for (const theme of [dark, light]) {
       for (const n of ["danger", "danger-fg", "danger-dot", "chart-errors", "chart-5xx"] as const) {
