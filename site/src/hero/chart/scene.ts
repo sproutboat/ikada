@@ -7,6 +7,7 @@
 // dt = 0, so it is pixel-identical to the last frame the previous page drew (same canvas size and pixel ratio).
 import { palette, type Palette } from "./palette";
 import { RAFT_UV, RAFT_Z } from "./cameras";
+import { fmtMs, WAKE_MS, wakeSample } from "./measured";
 import {
   ACCT,
   anim,
@@ -20,6 +21,7 @@ import {
   MARGIN,
   mkRoute,
   S,
+  shoreBottom,
   sstep,
   prepareWorld,
   world,
@@ -69,7 +71,10 @@ interface Launch {
   y: number;
   off: number;
   t0: number;
+  /** the vessel's travel time, after the route has been drawn */
   dur: number;
+  /** ms the route takes to draw from the harbour to the clicked point before the vessel sails (0 or absent: none; states from chart 1.0.0 have none) */
+  dw?: number;
 }
 interface Sweep {
   t0: number;
@@ -101,7 +106,7 @@ export interface ChartState {
   pulses: number[];
   labels: LabelRec[];
   mask: { from: Mask; to: Mask; t0: number };
-  /** clock at the first press (the hint fades from it) */
+  /** clock at the first press (kept in the state for hand-offs between chart versions; nothing is drawn from it now) */
   used: number | null;
   demo: { next: number; n: number; sweepAt: number };
   /** the clock the contour layer was last drawn at (a restored first frame draws it at the same instant) */
@@ -148,18 +153,12 @@ export interface MountOptions {
 export interface Words {
   legend1: string;
   legend2: string;
-  hintDesktop: string;
-  hintMobile: string;
-  caption: string;
   raftHost: string;
   raftLabel: string;
 }
 export const WORDS: Words = {
-  legend1: "Each marker = one app · 1.28 MiB asleep",
-  legend2: "Awake · wakes in ~6 ms",
-  hintDesktop: "Click the water to deploy · click a vessel to wake it · hold to sweep",
-  hintMobile: "Tap the water to deploy · hold to sweep",
-  caption: "One server · 1,000 apps · closed alpha · simulated values illustrative",
+  legend1: "Each marker = one app · asleep",
+  legend2: `Awake · wakes in ${fmtMs(WAKE_MS.p50)} (p50)`,
   raftHost: "ikada",
   raftLabel: "ikada|design system|MIT",
 };
@@ -247,7 +246,10 @@ const MONO = '"JetBrains Mono Variable","JetBrains Mono",ui-monospace,SFMono-Reg
 const SERIF = '"Chart Serif","Instrument Serif","Iowan Old Style",Palatino,Georgia,serif';
 const ARCMIN = 30; // world units per arc minute (and per nautical mile)
 
-const emptyRun = (): Run => ({ aw: 0, awUntil: 0, pings: [], ms: 6, rt: null, sw: -1 });
+const emptyRun = (): Run => ({ aw: 0, awUntil: 0, pings: [], ms: WAKE_MS.p50, rt: null, sw: -1 });
+/** the orientation a launched vessel rests at: the way it was sailing when it stopped, a little off by a fixed amount per app
+ *  (a pure function of the launch, so a restored vessel rests the same way) */
+const dockHeading = (i: number, r: Route): number => at(r, 0)[2] + Math.PI + (((i * 2.399) % 1) - 0.5) * 0.7;
 const maskOf = (m: Mask): Mask => ({ copy: m.copy ? { ...m.copy } : null, navH: m.navH });
 const NOMASK: Mask = { copy: null, navH: 0 };
 
@@ -300,13 +302,13 @@ export function freshState(
   if (best >= 0) {
     const r = st.ships[best]!;
     r.aw = 1;
-    r.ms = 6;
+    r.ms = WAKE_MS.p50;
     r.pings = reduced ? [] : [T0 - 800];
     r.awUntil = reduced ? NEVER : T0 + 2100;
     r.rt = reduced ? -1 : T0 - 800;
     st.labels.push({
       o: "s" + best,
-      text: `${w.ships[best]!.host}|running|6 ms`,
+      text: `${w.ships[best]!.host}|running|${fmtMs(WAKE_MS.p50)}`,
       green: true,
       t0: T0 - 800,
       until: reduced ? NEVER : T0 + 2100,
@@ -451,14 +453,15 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
       .filter((_, k) => keepSet.has(k));
     for (const d of st.dyn) {
       const nm = appName(d.i);
+      const route = mkRoute(d.x, d.y, wd.harbour, d.off);
       ships.push({
         i: d.i,
         x: d.x,
         y: d.y,
-        hd: 0,
+        hd: dockHeading(d.i, route),
         n: nm.n,
         host: nm.host,
-        route: mkRoute(d.x, d.y, wd.harbour, d.off),
+        route,
         run: d,
         dyn: true,
         ph: d.i * 1.9,
@@ -555,8 +558,6 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     bar: { x: number; y: number; w: number };
     legend: { x: number; y1: number; y2: number };
     hintY: number;
-    capX: number;
-    capY: number;
     avoid: Rect[];
   }
   function layout(m: Mask): Layout {
@@ -569,10 +570,8 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const bar = { x: mob ? W - 20 - sw : W - pad - 4 - sw, y: mob ? H - 104 : H - 76, w: sw };
     const hintY = H - clamp(H * 0.05, 22, 44) - 8;
     const legend = { x: pad, y1: hintY - (mob ? 46 : 55), y2: hintY - (mob ? 25 : 34) };
-    const capX = W - pad + 2;
-    const capY = H - 34 - 6;
     const avoid: Rect[] = [
-      { x0: legend.x - 14, y0: legend.y1 - 16, x1: legend.x + (mob ? 300 : 360), y1: hintY + 16 },
+      { x0: legend.x - 14, y0: legend.y1 - 16, x1: legend.x + (mob ? 300 : 360), y1: legend.y2 + 16 },
       { x0: bar.x - 26, y0: bar.y - 30, x1: bar.x + bar.w + 36, y1: bar.y + 30 },
       {
         x0: compass.x - compass.r - 26,
@@ -581,8 +580,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
         y1: compass.y + compass.r + 26,
       },
     ];
-    if (!mob) avoid.push({ x0: W - pad - 560, y0: capY - 16, x1: W - pad + 14, y1: capY + 16 });
-    return { M, pad, compass, bar, legend, hintY, capX, capY, avoid };
+    return { M, pad, compass, bar, legend, hintY, avoid };
   }
 
   // ----- the static field on a screen grid, for the contours -----
@@ -1562,11 +1560,29 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const s = hover ?? focusShip;
     if (!s || st.labels.some((l) => l.o === keyOf(s) && l.until > t)) return null;
     const act = t < s.run.awUntil;
-    const text = act ? `${s.host}|running|${s.run.ms} ms` : `${s.host}|asleep`;
+    const text = act ? `${s.host}|running|${fmtMs(s.run.ms)}` : `${s.host}|asleep`;
     return { text, green: act, x: px(s.x), y: py(s.y), key: "hover:" + s.i };
   }
 
   // ----- the effects -----
+  /** a launch's route is built once, not every frame (a state restored from a hand-off rebuilds it on first use) */
+  const launchRoutes = new WeakMap<Launch, Route>();
+  function launchRoute(l: Launch): Route {
+    let r = launchRoutes.get(l);
+    if (!r) launchRoutes.set(l, (r = mkRoute(l.x, l.y, wd.harbour, l.off)));
+    return r;
+  }
+  /** how long the click's ripple lasts */
+  const RIPPLE_MS = 1000;
+  /** the sweep turns clockwise from the bearing of the shore's bottom end (where the coast meets the sheet's bottom edge) */
+  let sweepStart = NaN;
+  function sweepA0(): number {
+    if (sweepStart !== sweepStart) {
+      const sb = shoreBottom();
+      sweepStart = Math.atan2(sb[1] - wd.harbour.y, sb[0] - wd.harbour.x);
+    }
+    return sweepStart;
+  }
   function drawFx(t: number, dt: number, L: Layout, m: Mask): boolean {
     const c = g!;
     let b = false;
@@ -1584,7 +1600,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
       const p = el / rot;
       const rangeW = sw.maxR * easeOut(el / 1500);
       const range = rangeW * sc;
-      const ang = -Math.PI * 0.75 + p * TAU;
+      const ang = sweepA0() + p * TAU;
       c.lineWidth = 1;
       c.lineCap = "butt";
       for (const fr of [0.34, 0.67, 1]) {
@@ -1616,7 +1632,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
         const dy = s.y - h.y;
         const d = Math.hypot(dx, dy);
         if (d > rangeW) continue;
-        let a = Math.atan2(dy, dx) - -Math.PI * 0.75;
+        let a = Math.atan2(dy, dx) - sweepA0();
         a = ((a % TAU) + TAU) % TAU;
         const ph = a / TAU;
         const key = sw.id * 100 + Math.floor(p - ph + 1e-9);
@@ -1626,7 +1642,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
           sw.woken++;
         }
       }
-      if (sw.woken > 0) setLabel("sweep", `sweep|${sw.woken} apps awake|~6 ms`, true, t + 1500);
+      if (sw.woken > 0) setLabel("sweep", `sweep|${sw.woken} apps awake`, true, t + 1500);
       if ((sw.held && !sw.auto) || p < 1) b = true;
       else if (el > rot + 300) st.sweep = null;
       if (st.sweep && !sw.held && p >= 1 && !sw.auto) st.sweep = null;
@@ -1675,11 +1691,13 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
       c.setLineDash([]);
       c.lineDashOffset = 0;
     }
-    // vessels being launched along their routes
+    // vessels being launched: a ripple at the click, the route drawn from the harbour, then the vessel sails it
     for (let i = st.launches.length - 1; i >= 0; i--) {
       const l = st.launches[i]!;
-      const rt = mkRoute(l.x, l.y, wd.harbour, l.off);
-      const u = (t - l.t0) / l.dur;
+      const rt = launchRoute(l);
+      const dw = l.dw ?? 0;
+      const el = t - l.t0;
+      const u = (el - dw) / l.dur;
       b = true;
       if (u >= 1) {
         const run: Dyn = {
@@ -1701,7 +1719,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
           i: l.i,
           x: l.x,
           y: l.y,
-          hd: 0,
+          hd: dockHeading(l.i, rt),
           n: nm.n,
           host: nm.host,
           route: rt,
@@ -1711,7 +1729,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
           hv: 0,
         });
         setLabel("d" + l.i, `${nm.host}|deployed`, true, t + 2800);
-        say(`${nm.host} deployed. Illustrative.`);
+        say(`${nm.host} deployed.`);
         if (st.dyn.length > 14) {
           const old = st.dyn.shift()!;
           const k2 = ships.findIndex((q) => q.dyn && q.run === old);
@@ -1721,27 +1739,72 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
         lastC = -1e9;
         continue;
       }
-      const dd = rt.len * (1 - easeIO(u));
-      const p = at(rt, Math.max(0, dd));
-      const sx = px(p[0]);
-      const sy = py(p[1]);
+      // the click's acknowledgement: two rings and a dot at the point, from the first frame
+      if (el < RIPPLE_MS && !reduced) {
+        const cx = px(l.x);
+        const cy = py(l.y);
+        c.lineWidth = 1;
+        for (const off of [0, 170]) {
+          const ru = (el - off) / (RIPPLE_MS - off);
+          if (ru <= 0) continue;
+          c.strokeStyle = `rgba(${pal.greenLine},${(0.8 * (1 - ru)).toFixed(3)})`;
+          c.beginPath();
+          c.arc(cx, cy, 3 + (mob ? 22 : 28) * easeOut(ru), 0, TAU);
+          c.stroke();
+        }
+        c.fillStyle = `rgba(${pal.green},${(0.9 * (1 - el / RIPPLE_MS)).toFixed(3)})`;
+        c.beginPath();
+        c.arc(cx, cy, 2.4, 0, TAU);
+        c.fill();
+      }
+      // the route: drawn from the harbour towards the point while u < 0, then it is whole and the vessel sails it
+      const q = u < 0 ? easeOut(el / dw) : 1;
+      const dd = u <= 0 ? rt.len : rt.len * (1 - easeIO(u));
+      const d0 = u < 0 ? rt.len * (1 - q) : 0;
+      const p = at(rt, dd);
+      // the docked heading is the one drawShip gives a settled vessel (dockHeading, plus its slow sway); the sailing heading
+      // eases into it over the last stretch along the shortest arc, as a function of the clock, so a hand-off mid-landing carries it exactly
+      let ha = p[2] + Math.PI;
+      let sx = px(p[0]);
+      let sy = py(p[1]);
+      if (u > 0.45) {
+        const w = easeIO((u - 0.45) / 0.55);
+        const ph = l.i * 1.9;
+        const dock = dockHeading(l.i, rt) + Math.sin(t * 0.00035 + ph) * 0.07;
+        const dl = ((((dock - ha + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+        ha += dl * w;
+        sx += Math.cos(t * 0.0004 + ph) * 0.4 * w;
+        sy += Math.sin(t * 0.0006 + ph) * 0.5 * w;
+      }
       c.setLineDash([1, 5]);
-      c.strokeStyle = `rgba(${pal.ink},.45)`;
+      c.lineDashOffset = d0 * sc;
+      // a little stronger while it draws and for the first moments of the sail, so the new route reads against the old ones
+      c.strokeStyle = `rgba(${pal.ink},${(0.45 + 0.35 * (u < 0 ? 1 : Math.max(0, 1 - u * 6))).toFixed(3)})`;
       c.lineWidth = 1;
       c.beginPath();
-      polyPath(c, rt, 0, dd);
+      polyPath(c, rt, d0, u < 0 ? rt.len : dd);
       c.stroke();
-      c.setLineDash([7, 4]);
-      c.lineDashOffset = -(t * 0.045);
-      c.strokeStyle = `rgba(${pal.greenLine},.95)`;
-      c.lineWidth = 1.3;
-      c.beginPath();
-      polyPath(c, rt, dd, rt.len);
-      c.stroke();
+      if (u < 0) {
+        // the pen: a dot at the end that is being drawn
+        const tip = at(rt, d0);
+        c.fillStyle = `rgb(${pal.greenLine})`;
+        c.beginPath();
+        c.arc(px(tip[0]), py(tip[1]), 2.2, 0, TAU);
+        c.fill();
+      }
+      if (u >= 0) {
+        c.setLineDash([7, 4]);
+        c.lineDashOffset = -(t * 0.045);
+        c.strokeStyle = `rgba(${pal.greenLine},.95)`;
+        c.lineWidth = 1.3;
+        c.beginPath();
+        polyPath(c, rt, dd, rt.len);
+        c.stroke();
+      }
       c.setLineDash([]);
       c.lineDashOffset = 0;
       // the hull
-      setT(sx, sy, p[2] + Math.PI, shipScale());
+      setT(sx, sy, ha, shipScale());
       c.lineWidth = 0.95;
       c.fillStyle = `rgb(${pal.hull})`;
       c.fill(HULL);
@@ -1872,38 +1935,12 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
       c.fillStyle = `rgba(${pal.ink},${pal.dark ? 0.74 : 0.85})`;
       c.fillText(text.toUpperCase(), x + 34, y + 0.5);
     }
-    const hintA = st.used === null ? 1 : 1 - clamp((t - st.used) / 600, 0, 1);
-    if (hintA > 0.01) {
-      c.globalAlpha = furn * hintA;
-      c.letterSpacing = ".5px";
-      c.font = mono(mob ? 11 : 12);
-      const pulse = (t / 2000) % 1;
-      const hx = L.legend.x + 3.5;
-      c.fillStyle = `rgb(${pal.green})`;
-      c.beginPath();
-      c.arc(hx, L.hintY + 1, 3.5, 0, TAU);
-      c.fill();
-      c.strokeStyle = `rgba(${pal.green},${(0.55 * (1 - pulse)).toFixed(3)})`;
-      c.lineWidth = 1;
-      c.beginPath();
-      c.arc(hx, L.hintY + 1, 3.5 + 7 * pulse, 0, TAU);
-      c.stroke();
-      c.fillStyle = `rgba(${pal.name},${pal.dark ? 0.78 : 0.9})`;
-      c.fillText(mob ? words.hintMobile : words.hintDesktop, L.legend.x + 16, L.hintY + 1.5);
-      c.globalAlpha = furn;
-    }
-    if (!mob) {
-      c.letterSpacing = "1.3px";
-      c.font = mono(11);
-      c.textAlign = "right";
-      c.fillStyle = `rgba(${pal.ink},${pal.dark ? 0.5 : 0.75})`;
-      c.fillText(words.caption.toUpperCase(), L.capX, L.capY);
-    }
     c.restore();
   }
 
   // ----- the behaviours -----
-  const wakeMs = (): number => 5 + Math.floor(Math.random() * 4);
+  /** a wake time for a label: drawn from the published first-request spread (measured.ts), never below its fastest trial */
+  const wakeMs = (): number => wakeSample(Math.random(), Math.random());
   function setLabel(o: string, text: string, green: boolean, until: number): void {
     const ex = st.labels.find((l) => l.o === o);
     if (ex) {
@@ -1927,8 +1964,8 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     r.awUntil = t + 2900;
     r.pings.push(t);
     r.rt = t;
-    if (label) setLabel(keyOf(s), `${s.host}|running|${r.ms} ms`, true, t + 2900);
-    say(`${s.host} running, ${r.ms} milliseconds. Illustrative.`);
+    if (label) setLabel(keyOf(s), `${s.host}|running|${fmtMs(r.ms)}`, true, t + 2900);
+    say(`${s.host} running, ${r.ms} milliseconds.`);
     updateLabel(s);
     busy = true;
   }
@@ -1942,8 +1979,17 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     for (let k = 0; k < 8 && !r; k++) r = bestRoute(x, y, wd.harbour, Math.random);
     if (!r) return false;
     const i = 24 + Math.floor(Math.random() * 300);
-    st.launches.push({ i, x, y, off: r.off, t0: t, dur: clamp(r.len / 0.26, 1300, 2800) });
-    st.pulses.push(t);
+    // reduced motion: no ripple, no drawing, no pulse; the vessel is placed on the next frame
+    st.launches.push({
+      i,
+      x,
+      y,
+      off: r.off,
+      t0: t,
+      dur: reduced ? 1 : clamp(r.len / 0.26, 1300, 2800),
+      dw: reduced ? 0 : clamp(r.len / 0.8, 450, 800),
+    });
+    if (!reduced) st.pulses.push(t);
     busy = true;
     return true;
   }
@@ -2064,7 +2110,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     layer.appendChild(liveEl);
     const sr = document.createElement("p");
     sr.className = "sbc-sr";
-    sr.textContent = `A nautical chart. Vessels are apps, each about ${"1.28 MiB"} when asleep and waking in about 6 ms; one server has held 1,000. Values on the chart are illustrative.`;
+    sr.textContent = `A nautical chart. Vessels are apps, each asleep until its next request. A first request wakes one in ${WAKE_MS.p50} ms at the median and ${WAKE_MS.p99} ms at the 99th percentile, measured on the public benchmark; one server has held 1,000 apps awake.`;
     layer.appendChild(sr);
     markersDirty = true;
   }
@@ -2524,7 +2570,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
       if (o.wake === true) {
         for (const s of ships) {
           s.run.awUntil = NEVER;
-          s.run.ms = 5 + (s.i % 4);
+          s.run.ms = wakeSample(((s.i * 7) % 13) / 13, ((s.i * 5) % 11) / 11);
         }
       } else if (o.wake === false) {
         for (const s of ships) {

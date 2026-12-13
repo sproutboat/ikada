@@ -23,6 +23,7 @@ Bump `CHART_VERSION` in `index.ts` when the contract or the picture changes. The
 | `world.ts`                      | the seeded map: depth field, coast, harbour, names, vessels, routes, soundings   |
 | `palette.ts`                    | the two palettes in OKLCH, resolved once                                         |
 | `handoff.ts`                    | `saveHandoff`, `takeHandoff`, and the two inline scripts for the page            |
+| `measured.ts`                   | the measured wake figures the chart prints, with their source                    |
 | `instrument-serif-italic.woff2` | the italic serif of the place names (loaded by the module, canvas text)          |
 
 ## The map is deterministic
@@ -48,7 +49,7 @@ interface MountOptions {
   mask?: Mask;             // what the text covers (canvas px): { copy: Rect | null, navH }
   ignore?: string;         // presses on these never deploy or sweep (default: links and form controls)
   maxDpr?: number;         // default 2 desktop, 1.5 coarse pointer
-  words?: Partial<Words>;  // the legend, hint and caption (default: sproutboat.com's)
+  words?: Partial<Words>;  // the legend and the raft label (default: sproutboat.com's)
   onStats?(s: Stats): void;
   onFirstFrame?(): void;   // right after the first frame is drawn: reveal the canvas here
 }
@@ -68,7 +69,7 @@ interface Handle {
 ```
 
 `ChartState` (`v: 1`) holds the clock, the camera springs (and the preset it heads for), each vessel's wake state, the
-effects in flight (routes, launches, the sweep, labels), the mask as drawn and the hint. **The picture is a pure function
+effects in flight (routes, launches, the sweep, labels), and the mask as drawn. **The picture is a pure function
 of the state, the canvas size and the theme**, which is what makes the hand-off exact.
 
 ## Cameras
@@ -88,25 +89,30 @@ click, the state (mid-glide) carries over, and the arriving page continues the s
 
 ## Furniture and zoom
 
-The neatline, tick marks, compass, scale bar, legend, hint and caption are screen furniture; the graticule, its labels,
+The neatline, tick marks, compass, scale bar and legend are screen furniture; the graticule, its labels,
 the soundings and the names are anchored to the world. The graticule has two levels that crossfade as the zoom changes
 (5' lines at 1x, 2.5' at 2x), a second tier of soundings and the half-interval contours fade in past 1.6x, and the
 scale bar picks a nearest-nice fraction of a nautical mile.
 
 ## Interaction
 
-- Click or tap a vessel: radar ping, its route draws to Sprout Harbour, label `hostname · running · N ms` (5 to 8 ms).
-- Click open water: a new vessel launches along a drawn route from the harbour and is `deployed` where you clicked.
-- Press and hold (430 ms): a radar sweep from the harbour wakes the vessels in range. Release ends it.
+- Click or tap a vessel: radar ping, its route draws to Sprout Harbour, label `hostname · running · N ms` (N is drawn from the measured first-request spread, `measured.ts`).
+- Click open water: a ripple at the point at once, the dotted route draws from the harbour to it (about half a second),
+  then a new vessel sails it, eases its heading into the docked one and is `deployed` there. Under reduced motion the
+  vessel is placed at once, with no ripple and no drawing.
+- Press and hold (430 ms): a radar sweep from the harbour wakes the vessels in range. It turns clockwise and starts at
+  the bearing of the shore's bottom end (where the coast meets the sheet's bottom edge). Release ends it.
 - Idle for 3 s (motion allowed): the chart pings vessels, deploys one every sixth beat and sweeps every ~20 s.
-- The hint fades after the first press. Clicks only, nothing to type.
+- There is no hint line and no caption on the chart: only the legend. Clicks only, nothing to type.
 - Markers are real `<button>`s in `opts.markers` (one roving tab stop for the vessels with arrow keys, Home and End; the
   raft is its own stop, a link when `raftHref` is set). Hover and keyboard focus show the label; the live region
   announces results. Vessels under the text or off screen have no button.
 - Labels are drawn on the canvas, so a hand-off carries them.
 
-Hostnames are `<app>.<account>.sproutboat.app`. Real numbers: wake 5 to 8 ms, 1.28 MiB per idle app, 1,000 apps on one
-server. The caption labels the simulation as illustrative.
+Hostnames are `<app>.<account>.sproutboat.app`. The only numbers on the chart are measured ones, in `measured.ts` with their
+source (the public benchmark page, "Waking a sleeping app": first request p50 2.25 ms, p99 6.93 ms). Per-click labels are
+drawn inside the published trial ranges, never below the fastest trial. The sweep label has no number: no sweep time
+has been measured.
 
 ## The page
 
