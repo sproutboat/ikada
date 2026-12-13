@@ -1323,13 +1323,18 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const n = Math.sin(a) * dpr * s;
     g!.setTransform(c, n, -n, c, x * dpr, y * dpr);
   }
-  /** 0..1, how clear a screen point is of the text (soundings and vessels fade out under the copy) */
+  /** the legend's box on screen (set each frame from the layout): vessels, soundings and names keep clear of its text */
+  let legendRect: Rect | null = null;
+  /** 0..1, how clear a screen point is of the text (soundings and vessels fade out under the copy and the legend) */
   function maskFade(x: number, y: number): number {
+    let f = 1;
+    const lr = legendRect;
+    if (lr) f = sstep(0, 20, Math.hypot(Math.max(lr.x0 - x, 0, x - lr.x1), Math.max(lr.y0 - y, 0, y - lr.y1)));
     const cp = maskNow().copy;
-    if (!cp) return 1;
+    if (!cp) return f;
     const dx = Math.max(cp.x0 - 6 - x, 0, x - (cp.x1 + 6));
     const dy = Math.max(cp.y0 - 6 - y, 0, y - (cp.y1 + 6));
-    return sstep(0, 34, Math.hypot(dx, dy));
+    return Math.min(f, sstep(0, 34, Math.hypot(dx, dy)));
   }
   function drawShip(s: Ship, t: number): void {
     const run = s.run;
@@ -2027,6 +2032,8 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const M = mob ? 17 : MARGIN;
     if (x < M + 20 || x > W - M - 20 || y < M + 50 || y > H - M - 20) return false;
     const cp = m.copy;
+    const lr = legendRect;
+    if (lr && x > lr.x0 && x < lr.x1 && y > lr.y0 && y < lr.y1) return false;
     return !(cp && x > cp.x0 - 12 && x < cp.x1 + 12 && y > cp.y0 - 12 && y < cp.y1 + 12);
   };
   function freeSea(m: Mask, L: Layout): [number, number] | null {
@@ -2375,9 +2382,10 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const camNow = `${st.cam.cx.toFixed(3)}|${st.cam.cy.toFixed(3)}|${st.cam.lz.toFixed(5)}`;
     const m = maskNow();
     const L = layout(m);
+    legendRect = furn > 0.01 ? L.avoid[0]! : null;
     // the idle demo only moves with the clock: a re-render at dt = 0 (a snapshot) must not add a label the state lacks
     if (dt > 0) frameLogic(st.t, L, m);
-    const key = `${camNow}|${W}|${H}|${dpr}|${st.theme}|${L.compass.y.toFixed(1)}|${m.copy ? m.copy.y1.toFixed(0) : 0}|${camMoving ? "c" : "f"}|${nameStyle}|${furn.toFixed(2)}|${veil}`;
+    const key = `${camNow}|${W}|${H}|${dpr}|${st.theme}|${L.compass.y.toFixed(1)}|${L.legend.x.toFixed(0)}|${m.copy ? m.copy.y1.toFixed(0) : 0}|${camMoving ? "c" : "f"}|${nameStyle}|${furn.toFixed(2)}|${veil}`;
     if (key !== baseKey) {
       drawBase(L, camMoving);
       baseKey = key;
