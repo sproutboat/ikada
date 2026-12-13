@@ -10,6 +10,8 @@
  * ?backend=static keeps the poster. ?chart=freeze draws the first frame and stops (the poster generator uses it).
  */
 import { saveHandoff, takeHandoff, type Handoff } from "./chart/handoff";
+import { afterFirstPaint } from "../lib/after-paint";
+import { introSeen } from "./intro";
 import type { Camera, Handle, Mask, Theme } from "./chart/scene";
 
 const html = document.documentElement;
@@ -181,13 +183,23 @@ export function bootHero(): void {
     }
   });
 
-  // after first paint: straight away when a hand-off is waiting (the poster is its last frame), else in idle time
-  if (handoff) requestAnimationFrame(() => setTimeout(() => void boot(), 0));
+  // the blueprint (React, Base UI, the sheet) loads when the chart does: it opens once the chart is up (hero:ready)
+  const blueprint = shell.querySelector<HTMLElement>("[data-hero-blueprint]");
+  const bootBlueprint = (): void => {
+    if (blueprint)
+      void import("./blueprint/start").then((m) => m.startBlueprint(blueprint, blueprint.dataset.version ?? ""));
+  };
+  const bootAll = (): void => {
+    void boot();
+    bootBlueprint();
+  };
+
+  // after first paint: straight away when a hand-off is waiting (the poster is its last frame), else in idle time.
+  // A session that has seen the intro shows the settled sheet, so its blueprint starts at once.
+  if (introSeen()) bootBlueprint();
+  if (handoff) requestAnimationFrame(() => setTimeout(introSeen() ? () => void boot() : bootAll, 0));
   else {
-    const start = (): void => {
-      if ("requestIdleCallback" in window) requestIdleCallback(() => void boot(), { timeout: 1500 });
-      else setTimeout(() => void boot(), 200);
-    };
+    const start = (): void => afterFirstPaint(introSeen() ? () => void boot() : bootAll, 1500);
     if (document.readyState === "complete") start();
     else addEventListener("load", start, { once: true });
   }
