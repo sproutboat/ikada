@@ -74,6 +74,9 @@ The colour survey (`mockups-20261104/color-survey/SURVEY.md`) measured 20-odd cl
 | `info-fg`         | `bg-info-fg` `text-info-fg` `border-info-fg`                         | `oklch(0.84 0.1 255)`          | `oklch(0.42 0.14 255)`     |
 | `info-soft`       | `bg-info-soft` `text-info-soft` `border-info-soft`                   | `oklch(0.33 0.07 255)`         | `oklch(0.94 0.04 255)`     |
 | `info-dot`        | `bg-info-dot` `text-info-dot` `border-info-dot`                      | `oklch(0.76 0.13 255)`         | `oklch(0.58 0.15 255)`     |
+| `teal-fg`         | `bg-teal-fg` `text-teal-fg` `border-teal-fg`                         | `oklch(0.84 0.1 200)`          | `oklch(0.42 0.075 200)`    |
+| `teal-soft`       | `bg-teal-soft` `text-teal-soft` `border-teal-soft`                   | `oklch(0.33 0.05 200)`         | `oklch(0.94 0.04 200)`     |
+| `teal-dot`        | `bg-teal-dot` `text-teal-dot` `border-teal-dot`                      | `oklch(0.76 0.12 200)`         | `oklch(0.58 0.095 200)`    |
 | `neutral-fg`      | `bg-neutral-fg` `text-neutral-fg` `border-neutral-fg`                | `oklch(0.85 0.012 255)`        | `oklch(0.42 0 0)`          |
 | `neutral-soft`    | `bg-neutral-soft` `text-neutral-soft` `border-neutral-soft`          | `oklch(0.33 0.012 255)`        | `oklch(0.93 0 0)`          |
 | `neutral-dot`     | `bg-neutral-dot` `text-neutral-dot` `border-neutral-dot`             | `oklch(0.72 0.012 255)`        | `oklch(0.55 0 0)`          |
@@ -136,6 +139,10 @@ Every pair below is asserted by `test/tokens.test.ts`. Text needs 4.5:1, large t
 | `info-fg`        | `canvas`       | 4.5:1 (text) | 11.39:1 pass | 7.74:1 pass  | info text on canvas                                              |
 | `info-fg`        | `raised`       | 4.5:1 (text) | 7.11:1 pass  | 8.56:1 pass  | info text on a floating layer                                    |
 | `info-fg`        | `info-soft`    | 4.5:1 (text) | 7.41:1 pass  | 7.16:1 pass  | info badge                                                       |
+| `teal-fg`        | `surface`      | 4.5:1 (text) | 10.72:1 pass | 8.00:1 pass  | teal text on surface                                             |
+| `teal-fg`        | `canvas`       | 4.5:1 (text) | 11.94:1 pass | 7.34:1 pass  | teal text on canvas                                              |
+| `teal-fg`        | `raised`       | 4.5:1 (text) | 7.46:1 pass  | 8.12:1 pass  | teal text on a floating layer                                    |
+| `teal-fg`        | `teal-soft`    | 4.5:1 (text) | 7.60:1 pass  | 6.90:1 pass  | teal badge                                                       |
 | `neutral-fg`     | `surface`      | 4.5:1 (text) | 10.69:1 pass | 8.34:1 pass  | neutral text on surface                                          |
 | `neutral-fg`     | `canvas`       | 4.5:1 (text) | 11.90:1 pass | 7.64:1 pass  | neutral text on canvas                                           |
 | `neutral-fg`     | `raised`       | 4.5:1 (text) | 7.43:1 pass  | 8.46:1 pass  | neutral text on a floating layer                                 |
@@ -156,16 +163,19 @@ Every pair below is asserted by `test/tokens.test.ts`. Text needs 4.5:1, large t
 | `warn-dot`       | `surface`      | 3:1 (ui)     | 8.91:1 pass  | 3.54:1 pass  | Warning dot                                                      |
 | `danger-dot`     | `surface`      | 3:1 (ui)     | 6.81:1 pass  | 4.67:1 pass  | Error dot                                                        |
 | `info-dot`       | `surface`      | 3:1 (ui)     | 7.83:1 pass  | 4.25:1 pass  | Info dot                                                         |
+| `teal-dot`       | `surface`      | 3:1 (ui)     | 8.24:1 pass  | 4.04:1 pass  | Teal accent dot                                                  |
 | `neutral-dot`    | `surface`      | 3:1 (ui)     | 6.81:1 pass  | 4.78:1 pass  | Idle and unknown dot                                             |
 | `brand-dot`      | `canvas`       | 3:1 (ui)     | 8.66:1 pass  | 3.07:1 pass  | Success dot                                                      |
 | `warn-dot`       | `canvas`       | 3:1 (ui)     | 9.93:1 pass  | 3.24:1 pass  | Warning dot                                                      |
 | `danger-dot`     | `canvas`       | 3:1 (ui)     | 7.59:1 pass  | 4.28:1 pass  | Error dot                                                        |
 | `info-dot`       | `canvas`       | 3:1 (ui)     | 8.72:1 pass  | 3.90:1 pass  | Info dot                                                         |
+| `teal-dot`       | `canvas`       | 3:1 (ui)     | 9.18:1 pass  | 3.71:1 pass  | Teal accent dot                                                  |
 | `neutral-dot`    | `canvas`       | 3:1 (ui)     | 7.58:1 pass  | 4.38:1 pass  | Idle and unknown dot                                             |
 | `brand-dot`      | `well`         | 3:1 (ui)     | 8.33:1 pass  | 3.04:1 pass  | Success dot                                                      |
 | `warn-dot`       | `well`         | 3:1 (ui)     | 9.56:1 pass  | 3.22:1 pass  | Warning dot                                                      |
 | `danger-dot`     | `well`         | 3:1 (ui)     | 7.30:1 pass  | 4.24:1 pass  | Error dot                                                        |
 | `info-dot`       | `well`         | 3:1 (ui)     | 8.39:1 pass  | 3.86:1 pass  | Info dot                                                         |
+| `teal-dot`       | `well`         | 3:1 (ui)     | 8.83:1 pass  | 3.67:1 pass  | Teal accent dot                                                  |
 | `neutral-dot`    | `well`         | 3:1 (ui)     | 7.30:1 pass  | 4.35:1 pass  | Idle and unknown dot                                             |
 | `focus`          | `canvas`       | 3:1 (ui)     | 16.26:1 pass | 15.64:1 pass | Focus ring                                                       |
 | `focus`          | `surface`      | 3:1 (ui)     | 14.60:1 pass | 17.07:1 pass | Focus ring                                                       |
@@ -242,6 +252,7 @@ Hairlines are decorative dividers and are deliberately below 3:1. They never car
 | Failure needing action  | `danger`        | Failed deploy, validation errors, destructive buttons, the danger zone  | Fallback, warnings, emphasis                                |
 | Neutral information     | `info` (blue)   | Notices, in-progress states                                             | Success or failure                                          |
 | Idle, unknown, off      | `neutral-*`     | Stopped, no data, disabled                                              | Anything with a deadline                                    |
+| None (categorical)      | `teal-*`        | Telling parts, series or tags apart in a figure                         | Any status; it never means success, warning or failure      |
 
 Rules:
 
@@ -249,6 +260,7 @@ Rules:
 - Text on a status background uses the `*-fg` token on `*-soft`. Solid fills (`brand`, `danger`) take `on-brand` and `on-danger`.
 - Chart colors follow HTTP classes: green 2xx (it is success), sky 3xx, amber 4xx, red 5xx, grey other. Requests are blue, errors red, a second series violet, and the deploy marker a neutral dashed rule. Requests are not green: green means success.
 - Shapes: Ready (success) is a solid circle, Live (success with `live`, serving traffic) a bullseye, warning a triangle, danger a cross, info a half-filled ring (it spins while building) and neutral a square. No two statuses share a shape; a test enforces it. A deployment "Live 90%" is not a build "Ready".
+- Teal is the fifth hue, for diagrams and charts that need one more colour apart from the statuses. It sits at hue 200, at least 45 degrees from green and amber and 40 from blue, and a test enforces it. It has the same three variants as the other families (`teal-fg`, `teal-soft`, `teal-dot`), and `teal-dot` is for marks, ticks and outlines, not for text.
 - One `brand` button per view. If two actions compete, one is `secondary`.
 
 ## Typography
