@@ -199,9 +199,11 @@
   .hero > :nth-child(5) {
     --beat: 190;
   }
+  /* 0.01, not 0: Chrome does not count text at opacity 0 as painted, so the headline would only become the page's
+     largest paint at the next repaint (whatever script happens to cause one); at 0.01 it counts at the first frame */
   @keyframes hero-in {
     from {
-      opacity: 0;
+      opacity: 0.01;
       translate: 0 10px;
     }
   }

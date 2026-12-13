@@ -200,7 +200,7 @@ const searchPages = sideNav.flatMap((g) => g.links.map((l) => ({ group: g.headin
       <div class="fine"><span>MIT licensed. Built on Base UI and Tailwind CSS v4.</span><span>ikada {VERSION}</span></div>
     </footer>
 
-    <ToastHost client:load />
+    <ToastHost client:late />
     <div class="sr-only" role="status" aria-live="polite" data-announce></div>
     <script type="application/json" id="search-pages" set:html={JSON.stringify(searchPages)} />
 
