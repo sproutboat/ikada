@@ -83,6 +83,8 @@ interface Sweep {
   id: number;
   woken: number;
   maxR: number;
+  /** clock when the sweep ended (turn complete, or released): it stops there and fades out over SWEEP_FADE_MS; absent while it runs */
+  fe?: number;
 }
 interface LabelRec {
   /** 's3' static vessel 3, 'd12' launched vessel, 'sweep', 'raft' */
@@ -158,7 +160,7 @@ export interface Words {
 }
 export const WORDS: Words = {
   legend1: "Each marker = one app · asleep",
-  legend2: `Awake · wakes in ${fmtMs(WAKE_MS.p50)} (p50)`,
+  legend2: `Awake · wakes in ${fmtMs(WAKE_MS.p50)} (sproutd, p50)`,
   raftHost: "ikada",
   raftLabel: "ikada|design system|MIT",
 };
@@ -1321,13 +1323,18 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const n = Math.sin(a) * dpr * s;
     g!.setTransform(c, n, -n, c, x * dpr, y * dpr);
   }
-  /** 0..1, how clear a screen point is of the text (soundings and vessels fade out under the copy) */
+  /** the legend's box on screen (set each frame from the layout): vessels, soundings and names keep clear of its text */
+  let legendRect: Rect | null = null;
+  /** 0..1, how clear a screen point is of the text (soundings and vessels fade out under the copy and the legend) */
   function maskFade(x: number, y: number): number {
+    let f = 1;
+    const lr = legendRect;
+    if (lr) f = sstep(0, 20, Math.hypot(Math.max(lr.x0 - x, 0, x - lr.x1), Math.max(lr.y0 - y, 0, y - lr.y1)));
     const cp = maskNow().copy;
-    if (!cp) return 1;
+    if (!cp) return f;
     const dx = Math.max(cp.x0 - 6 - x, 0, x - (cp.x1 + 6));
     const dy = Math.max(cp.y0 - 6 - y, 0, y - (cp.y1 + 6));
-    return sstep(0, 34, Math.hypot(dx, dy));
+    return Math.min(f, sstep(0, 34, Math.hypot(dx, dy)));
   }
   function drawShip(s: Ship, t: number): void {
     const run = s.run;
@@ -1595,57 +1602,67 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     // radar sweep from the harbour
     const sw = st.sweep;
     if (sw) {
-      const el = t - sw.t0;
       const rot = 2600;
-      const p = el / rot;
-      const rangeW = sw.maxR * easeOut(el / 1500);
-      const range = rangeW * sc;
-      const ang = sweepA0() + p * TAU;
-      c.lineWidth = 1;
-      c.lineCap = "butt";
-      for (const fr of [0.34, 0.67, 1]) {
-        c.strokeStyle = `rgba(${pal.green},${pal.dark ? 0.12 : 0.2})`;
-        c.beginPath();
-        c.arc(hx, hy, range * fr, 0, TAU);
-        c.stroke();
-      }
-      const slices = 26;
-      const span = 1.05;
-      for (let i = 0; i < slices; i++) {
-        const a1 = ang - (i * span) / slices;
-        const a0 = ang - ((i + 1) * span) / slices;
-        const al = (pal.dark ? 0.2 : 0.26) * Math.pow(1 - i / slices, 2.2);
-        c.fillStyle = `rgba(${pal.green},${al.toFixed(3)})`;
+      // a finished sweep stands still at the end of its turn while it fades: the wedge and its trail, the rings, the beam
+      // an auto sweep ends after one turn; a held one runs until it is released; one that was released already is fading
+      if (sw.fe === undefined && (sw.auto || !sw.held) && t - sw.t0 >= rot) endSweep(sw, sw.t0 + rot);
+      const fading = sw.fe !== undefined;
+      const el = (fading ? sw.fe! : t) - sw.t0;
+      const fu = fading ? (t - sw.fe!) / SWEEP_FADE_MS : 0;
+      if (fading && fu >= 1) st.sweep = null;
+      else {
+        const p = el / rot;
+        const rangeW = sw.maxR * easeOut(el / 1500);
+        const range = rangeW * sc;
+        const ang = sweepA0() + p * TAU;
+        // ease-out: the fade is quickest at the start and settles to nothing (quadratic, so it stays visible for about half a second)
+        c.globalAlpha = fading ? (1 - fu) * (1 - fu) : 1;
+        c.lineWidth = 1;
+        c.lineCap = "butt";
+        for (const fr of [0.34, 0.67, 1]) {
+          c.strokeStyle = `rgba(${pal.green},${pal.dark ? 0.12 : 0.2})`;
+          c.beginPath();
+          c.arc(hx, hy, range * fr, 0, TAU);
+          c.stroke();
+        }
+        const slices = 26;
+        const span = 1.05;
+        for (let i = 0; i < slices; i++) {
+          const a1 = ang - (i * span) / slices;
+          const a0 = ang - ((i + 1) * span) / slices;
+          const al = (pal.dark ? 0.2 : 0.26) * Math.pow(1 - i / slices, 2.2);
+          c.fillStyle = `rgba(${pal.green},${al.toFixed(3)})`;
+          c.beginPath();
+          c.moveTo(hx, hy);
+          c.arc(hx, hy, range, a0, a1);
+          c.closePath();
+          c.fill();
+        }
+        c.strokeStyle = `rgba(${pal.green},.85)`;
         c.beginPath();
         c.moveTo(hx, hy);
-        c.arc(hx, hy, range, a0, a1);
-        c.closePath();
-        c.fill();
+        c.lineTo(hx + Math.cos(ang) * range, hy + Math.sin(ang) * range);
+        c.stroke();
+        c.globalAlpha = 1;
+        if (!fading)
+          for (const s of ships) {
+            const dx = s.x - h.x;
+            const dy = s.y - h.y;
+            const d = Math.hypot(dx, dy);
+            if (d > rangeW) continue;
+            let a = Math.atan2(dy, dx) - sweepA0();
+            a = ((a % TAU) + TAU) % TAU;
+            const ph = a / TAU;
+            const key = sw.id * 100 + Math.floor(p - ph + 1e-9);
+            if (p >= ph && s.run.sw !== key && p - ph < 1) {
+              s.run.sw = key;
+              ping(s, t, false);
+              sw.woken++;
+            }
+          }
+        if (sw.woken > 0) setLabel("sweep", `sweep|${sw.woken} apps awake`, true, t + 1500);
+        b = true;
       }
-      c.strokeStyle = `rgba(${pal.green},.85)`;
-      c.beginPath();
-      c.moveTo(hx, hy);
-      c.lineTo(hx + Math.cos(ang) * range, hy + Math.sin(ang) * range);
-      c.stroke();
-      for (const s of ships) {
-        const dx = s.x - h.x;
-        const dy = s.y - h.y;
-        const d = Math.hypot(dx, dy);
-        if (d > rangeW) continue;
-        let a = Math.atan2(dy, dx) - sweepA0();
-        a = ((a % TAU) + TAU) % TAU;
-        const ph = a / TAU;
-        const key = sw.id * 100 + Math.floor(p - ph + 1e-9);
-        if (p >= ph && s.run.sw !== key && p - ph < 1) {
-          s.run.sw = key;
-          ping(s, t, false);
-          sw.woken++;
-        }
-      }
-      if (sw.woken > 0) setLabel("sweep", `sweep|${sw.woken} apps awake`, true, t + 1500);
-      if ((sw.held && !sw.auto) || p < 1) b = true;
-      else if (el > rot + 300) st.sweep = null;
-      if (st.sweep && !sw.held && p >= 1 && !sw.auto) st.sweep = null;
     }
     // the harbour's beacon and the pulses of launches
     {
@@ -1993,6 +2010,15 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     busy = true;
     return true;
   }
+  /** how long a sweep takes to fade once it has ended or been released (under reduced motion it goes at once) */
+  const SWEEP_FADE_MS = 600;
+  /** end a sweep at clock `t`: it fades out from there (at once when reduced) */
+  function endSweep(sw: Sweep, t: number): void {
+    sw.held = false;
+    if (sw.fe !== undefined) return;
+    if (reduced) st.sweep = null;
+    else sw.fe = t;
+  }
   function startSweep(t: number, auto: boolean): void {
     st.sweepSeq++;
     let m = 0;
@@ -2006,6 +2032,8 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const M = mob ? 17 : MARGIN;
     if (x < M + 20 || x > W - M - 20 || y < M + 50 || y > H - M - 20) return false;
     const cp = m.copy;
+    const lr = legendRect;
+    if (lr && x > lr.x0 && x < lr.x1 && y > lr.y0 && y < lr.y1) return false;
     return !(cp && x > cp.x0 - 12 && x < cp.x1 + 12 && y > cp.y0 - 12 && y < cp.y1 + 12);
   };
   function freeSea(m: Mask, L: Layout): [number, number] | null {
@@ -2211,7 +2239,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const p = pdown;
     pdown = null;
     if (p.held) {
-      if (st.sweep) st.sweep.held = false;
+      if (st.sweep) endSweep(st.sweep, st.t);
       kick();
       return;
     }
@@ -2354,9 +2382,10 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const camNow = `${st.cam.cx.toFixed(3)}|${st.cam.cy.toFixed(3)}|${st.cam.lz.toFixed(5)}`;
     const m = maskNow();
     const L = layout(m);
+    legendRect = furn > 0.01 ? L.avoid[0]! : null;
     // the idle demo only moves with the clock: a re-render at dt = 0 (a snapshot) must not add a label the state lacks
     if (dt > 0) frameLogic(st.t, L, m);
-    const key = `${camNow}|${W}|${H}|${dpr}|${st.theme}|${L.compass.y.toFixed(1)}|${m.copy ? m.copy.y1.toFixed(0) : 0}|${camMoving ? "c" : "f"}|${nameStyle}|${furn.toFixed(2)}|${veil}`;
+    const key = `${camNow}|${W}|${H}|${dpr}|${st.theme}|${L.compass.y.toFixed(1)}|${L.legend.x.toFixed(0)}|${m.copy ? m.copy.y1.toFixed(0) : 0}|${camMoving ? "c" : "f"}|${nameStyle}|${furn.toFixed(2)}|${veil}`;
     if (key !== baseKey) {
       drawBase(L, camMoving);
       baseKey = key;
@@ -2502,7 +2531,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
       if (pdown) {
         clearTimeout(pdown.to);
         pdown = null;
-        if (st.sweep) st.sweep.held = false;
+        if (st.sweep) endSweep(st.sweep, st.t);
         kick();
       }
     },
