@@ -16,6 +16,7 @@ const FILES = [
   "palette.ts",
   "cameras.ts",
   "handoff.ts",
+  "measured.ts",
   "instrument-serif-italic.woff2",
   "README.md",
 ];

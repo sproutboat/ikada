@@ -20,6 +20,7 @@ import {
   toast,
 } from "../../../../src";
 
+import { fmtMs, WAKE_MS } from "../chart/measured";
 import type { PartId } from "./meta";
 const regions = [
   { value: "fra", label: "Frankfurt · fra" },
@@ -40,10 +41,10 @@ export function Live({ id }: { id: PartId }): ReactNode {
             <TabsTab value="settings">Settings</TabsTab>
           </TabsList>
           <TabsPanel value="overview" className="text-sm text-fg-muted">
-            1.28 MiB asleep, wakes in 6 ms.
+            Asleep until its next request, then {fmtMs(WAKE_MS.p50)} to wake (p50).
           </TabsPanel>
           <TabsPanel value="logs" className="font-mono text-xs text-fg-muted">
-            GET /feed 200 · 7 ms
+            GET /feed 200
           </TabsPanel>
           <TabsPanel value="settings" className="text-sm text-fg-muted">
             Region, secrets, domains.
@@ -93,7 +94,7 @@ export function Live({ id }: { id: PartId }): ReactNode {
           onClick={() =>
             toast.add({
               title: "Deployed feed-199",
-              description: "Live in 6 ms on northwind.sproutboat.app",
+              description: "Live on northwind.sproutboat.app",
               tone: "success",
               duration: 4200,
             })

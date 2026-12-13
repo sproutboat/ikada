@@ -379,6 +379,22 @@ export function at(r: Route, d: number): [number, number, number] {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0])];
 }
 
+let shoreBottomAt: V2 | null = null;
+/** where the shoreline meets the bottom edge of the sheet (the first sea to land crossing along y = WH, from the left) */
+export function shoreBottom(): V2 {
+  if (shoreBottomAt) return shoreBottomAt;
+  let prev = S(0, WH);
+  for (let x = 2; x <= WW; x += 2) {
+    const v = S(x, WH);
+    if (prev < 0 && v >= 0) {
+      shoreBottomAt = [x - 2 + (2 * -prev) / (v - prev), WH];
+      return shoreBottomAt;
+    }
+    prev = v;
+  }
+  return (shoreBottomAt = [WW * 0.64, WH]);
+}
+
 export interface World {
   harbour: Harbour;
   raft: { x: number; y: number; hd: number };
