@@ -1086,7 +1086,7 @@
     color: var(--sb-fg-muted);
   }
   .foot .inner {
-    max-width: 1320px;
+    max-width: 1296px;
     margin: 0 auto;
     display: grid;
     grid-template-columns: 1.6fr repeat(3, 1fr);
@@ -1115,7 +1115,7 @@
       outline-color 120ms ease;
   }
   .foot .fine {
-    max-width: 1320px;
+    max-width: 1296px;
     margin: 40px auto 0;
     padding-top: 20px;
     border-top: 1px solid var(--sb-hairline);
