@@ -101,7 +101,7 @@ scale bar picks a nearest-nice fraction of a nautical mile.
   then a new vessel sails it, eases its heading into the docked one and is `deployed` there. Under reduced motion the
   vessel is placed at once, with no ripple and no drawing.
 - Press and hold (430 ms): a radar sweep from the harbour wakes the vessels in range. It turns clockwise and starts at
-  the bearing of the shore's bottom end (where the coast meets the sheet's bottom edge). Release ends it: the wedge and its trail stop and fade out over 600 ms (a sweep that completes its turn fades the same way; under reduced motion it goes at once).
+  the bearing of the shore's bottom end (where the coast meets the sheet's bottom edge). It is always one full turn: release does not end it. The sweep completes the circle, wakes every vessel in range, then the wedge and its trail fade out over 600 ms (under reduced motion it goes at once).
 - Idle for 3 s (motion allowed): the chart pings vessels, deploys one every sixth beat and sweeps every ~20 s.
 - There is no hint line and no caption on the chart: only the legend. Clicks only, nothing to type.
 - Markers are real `<button>`s in `opts.markers` (one roving tab stop for the vessels with arrow keys, Home and End; the

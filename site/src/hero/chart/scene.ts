@@ -83,7 +83,7 @@ interface Sweep {
   id: number;
   woken: number;
   maxR: number;
-  /** clock when the sweep ended (turn complete, or released): it stops there and fades out over SWEEP_FADE_MS; absent while it runs */
+  /** clock when the sweep ended (its one full turn complete; a release does not end it): it stops there and fades out over SWEEP_FADE_MS; absent while it runs */
   fe?: number;
 }
 interface LabelRec {
@@ -1604,10 +1604,11 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     if (sw) {
       const rot = 2600;
       // a finished sweep stands still at the end of its turn while it fades: the wedge and its trail, the rings, the beam
-      // an auto sweep ends after one turn; a held one runs until it is released; one that was released already is fading
-      if (sw.fe === undefined && (sw.auto || !sw.held) && t - sw.t0 >= rot) endSweep(sw, sw.t0 + rot);
+      // every sweep is one full turn: releasing the hold does not end it, so it completes the circle, wakes every vessel, then fades
+      if (sw.fe === undefined && t - sw.t0 >= rot) endSweep(sw, sw.t0 + rot);
       const fading = sw.fe !== undefined;
-      const el = (fading ? sw.fe! : t) - sw.t0;
+      // like a real radar it keeps turning at the same speed while it fades; only the wakes stop at the full turn
+      const el = t - sw.t0;
       const fu = fading ? (t - sw.fe!) / SWEEP_FADE_MS : 0;
       if (fading && fu >= 1) st.sweep = null;
       else {
@@ -1644,22 +1645,23 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
         c.lineTo(hx + Math.cos(ang) * range, hy + Math.sin(ang) * range);
         c.stroke();
         c.globalAlpha = 1;
-        if (!fading)
-          for (const s of ships) {
-            const dx = s.x - h.x;
-            const dy = s.y - h.y;
-            const d = Math.hypot(dx, dy);
-            if (d > rangeW) continue;
-            let a = Math.atan2(dy, dx) - sweepA0();
-            a = ((a % TAU) + TAU) % TAU;
-            const ph = a / TAU;
-            const key = sw.id * 100 + Math.floor(p - ph + 1e-9);
-            if (p >= ph && s.run.sw !== key && p - ph < 1) {
-              s.run.sw = key;
-              ping(s, t, false);
-              sw.woken++;
-            }
+        // wakes follow the beam up to one full turn (pw is capped at 1); the keys make each vessel wake once per sweep
+        const pw = Math.min(p, 1);
+        for (const s of ships) {
+          const dx = s.x - h.x;
+          const dy = s.y - h.y;
+          const d = Math.hypot(dx, dy);
+          if (d > rangeW) continue;
+          let a = Math.atan2(dy, dx) - sweepA0();
+          a = ((a % TAU) + TAU) % TAU;
+          const ph = a / TAU;
+          const key = sw.id * 100 + Math.floor(pw - ph + 1e-9);
+          if (pw >= ph && s.run.sw !== key && pw - ph < 1) {
+            s.run.sw = key;
+            ping(s, t, false);
+            sw.woken++;
           }
+        }
         if (sw.woken > 0) setLabel("sweep", `sweep|${sw.woken} apps awake`, true, t + 1500);
         b = true;
       }
@@ -2010,7 +2012,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     busy = true;
     return true;
   }
-  /** how long a sweep takes to fade once it has ended or been released (under reduced motion it goes at once) */
+  /** how long a sweep takes to fade once its turn has ended (under reduced motion it goes at once) */
   const SWEEP_FADE_MS = 600;
   /** end a sweep at clock `t`: it fades out from there (at once when reduced) */
   function endSweep(sw: Sweep, t: number): void {
@@ -2239,7 +2241,8 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const p = pdown;
     pdown = null;
     if (p.held) {
-      if (st.sweep) endSweep(st.sweep, st.t);
+      // the release ends the hold, not the sweep: a sweep always completes its turn
+      if (st.sweep) st.sweep.held = false;
       kick();
       return;
     }
@@ -2531,7 +2534,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
       if (pdown) {
         clearTimeout(pdown.to);
         pdown = null;
-        if (st.sweep) endSweep(st.sweep, st.t);
+        if (st.sweep) st.sweep.held = false;
         kick();
       }
     },
