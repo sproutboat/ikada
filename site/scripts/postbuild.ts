@@ -3,11 +3,14 @@
  *  - the asset server looks for /404.html at the root of the assets directory;
  *  - every docs page gets a `.md` twin (the same markdown "Copy page for AI" copies, taken from
  *    the page's <template id="page-md">) and an `<link rel="alternate" type="text/markdown">`;
+ *  - dist/_headers: the security headers (scripts/security-headers.ts) with the hashes of every page's inline scripts, applied by the Cloud
+ *    edge to every file it serves;
  *  - /ikada/llms.txt (the llmstxt.org index), /ikada/llms-full.txt (every page's markdown),
  *    /ikada/sitemap.xml and /ikada/robots.txt.
  */
 import { copyFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { headersRule } from "./security-headers.ts";
 
 const dist = join(import.meta.dir, "../dist");
 const out = join(dist, "ikada");
@@ -108,6 +111,12 @@ writeFileSync(join(out, "sitemap.xml"), sitemap);
 writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 
 if (!existsSync(join(out, "llms.txt"))) throw new Error("llms.txt was not written");
+
+const htmlPages = walk(out)
+  .filter((p) => p.endsWith(".html"))
+  .map((p) => ({ name: relative(dist, p), html: readFileSync(p, "utf8") }));
+writeFileSync(join(dist, "_headers"), headersRule(htmlPages));
+console.log(`postbuild: dist/_headers with the security headers over ${htmlPages.length} pages`);
 console.log(
   `postbuild: ${pages.length} pages, ${pages.filter((p) => p.markdown).length} markdown twins, llms.txt, llms-full.txt, sitemap.xml, robots.txt`,
 );
