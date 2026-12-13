@@ -9,7 +9,7 @@
  *    blocks nothing. To enforce it, rename the header after a live page load that shows no violation.
  *
  * `src/sprout.js` answers the redirects itself and sets the same list (its copy is checked against this one by test/security-headers.test.ts).
- * Strict-Transport-Security has no includeSubDomains (the wildcard DNS sends names without a certificate to this host) and no preload.
+ * Strict-Transport-Security has no includeSubDomains (not every subdomain is confirmed to be served over HTTPS) and no preload.
  * Permissions-Policy names only features Chrome knows (no console warnings) and leaves clipboard-write alone (the copy buttons).
  */
 import { createHash } from "node:crypto";
