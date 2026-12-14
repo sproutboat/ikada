@@ -6,5 +6,10 @@
   "tabWidth": 2,
   "useTabs": false,
   "trailingComma": "all",
-  "ignorePatterns": ["site/src/hero/dusk/scene.ts", "site/src/hero/dusk/shader.ts", "site/src/hero/dusk/gpu.ts"]
+  "ignorePatterns": [
+    "site/src/hero/dusk/scene.ts",
+    "site/src/hero/dusk/shader.ts",
+    "site/src/hero/dusk/gpu.ts",
+    "site/public/js/risulta.js"
+  ]
 }

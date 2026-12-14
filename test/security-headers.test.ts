@@ -30,7 +30,7 @@ test("the /* rule sets the six headers, with the page policy in Report-Only", ()
   expect(body[0]).toBe("/*");
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) expect(body).toContain(`  ${k}: ${v}`);
   const ro = body.find((l) => l.startsWith("  Content-Security-Policy-Report-Only: "))!;
-  expect(ro).toContain(`script-src 'self' ${sha("a()")} ${STATS_ORIGIN}`);
+  expect(ro).toContain(`script-src 'self' ${sha("a()")};`);
   expect(ro).toContain(`connect-src 'self' ${STATS_ORIGIN}`);
   expect(ro).not.toContain("unsafe-eval");
   expect(ro).not.toContain("script-src 'self' 'unsafe-inline'");
@@ -68,4 +68,5 @@ test("inline scripts are hashed (data blocks are not) and a page that loads from
   expect(() => headersRule([page(`<link rel="stylesheet" href="https://cdn.example.com/a.css">`)])).toThrow(
     "cdn.example.com",
   );
+  expect(() => headersRule([page(`<script defer src="${STATS_ORIGIN}/js/x.js"></script>`)])).toThrow("stats.brnr.dev");
 });

@@ -14,7 +14,10 @@
  */
 import { createHash } from "node:crypto";
 
-/** The one third-party origin: the visit counter (script, and the POST it sends). */
+/**
+ * The one third-party origin: the visit counter's collector, which the pages only POST to (connect-src). Its script is served from this
+ * origin (public/js/risulta.js), so no page loads code from another origin.
+ */
 export const STATS_ORIGIN = "https://stats.brnr.dev";
 
 export const SECURITY_HEADERS: Record<string, string> = {
@@ -65,7 +68,7 @@ export function loadedOrigins(html: string): string[] {
 export function pagePolicy(hashes: string[]): string {
   return [
     "default-src 'self'",
-    ["script-src 'self'", ...hashes, STATS_ORIGIN].join(" "),
+    ["script-src 'self'", ...hashes].join(" "),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
@@ -88,8 +91,7 @@ export function headersRule(pages: { name: string; html: string }[]): string {
   for (const { name, html } of pages) {
     for (const h of inlineScriptHashes(html)) hashes.add(h);
     for (const origin of loadedOrigins(html))
-      if (origin !== STATS_ORIGIN)
-        problems.push(`${name}: loads from ${origin}, which the Content-Security-Policy does not name`);
+      problems.push(`${name}: loads from ${origin}, which the Content-Security-Policy does not name`);
   }
   if (problems.length > 0) throw new Error(problems.slice(0, 20).join("\n"));
   const lines = Object.entries(SECURITY_HEADERS).map(([k, v]) => `  ${k}: ${v}`);
