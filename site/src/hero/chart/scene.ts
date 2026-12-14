@@ -7,6 +7,7 @@
 // dt = 0, so it is pixel-identical to the last frame the previous page drew (same canvas size and pixel ratio).
 import { palette, type Palette } from "./palette";
 import { RAFT_UV, RAFT_Z } from "./cameras";
+import { drawLandArt, landTint } from "./land";
 import { fmtMs, WAKE_MS, wakeSample } from "./measured";
 import {
   ACCT,
@@ -24,6 +25,7 @@ import {
   shoreBottom,
   sstep,
   prepareWorld,
+  R,
   world,
   yieldToMain,
   WH,
@@ -616,22 +618,24 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     const P = pal;
     for (let j = 0; j < th; j++) {
       for (let i = 0; i < tw; i++) {
-        const e = S(x0 + i * 2, y0 + j * 2);
+        const e = R(x0 + i * 2, y0 + j * 2);
         const k = (j * tw + i) * 4;
         let r: number;
         let gg: number;
         let b: number;
         if (e > 0) {
-          const t = Math.min(1, e * 1.4);
-          r = lerp(P.land[0], P.land2[0], t);
-          gg = lerp(P.land[1], P.land2[1], t);
-          b = lerp(P.land[2], P.land2[2], t);
+          [r, gg, b] = landTint(P, e);
         } else {
           const sh = Math.exp(e * 3.3);
           const sh2 = Math.exp(e * 14) * 0.45;
           r = lerp(P.deep[0], P.shallow[0], sh) + (P.shore[0] - P.shallow[0]) * sh2;
           gg = lerp(P.deep[1], P.shallow[1], sh) + (P.shore[1] - P.shallow[1]) * sh2;
           b = lerp(P.deep[2], P.shallow[2], sh) + (P.shore[2] - P.shallow[2]) * sh2;
+          // the surf: foam on the sea side of the coast
+          const f = Math.exp(e * 75) * 0.7;
+          r = lerp(r, P.foam[0], f);
+          gg = lerp(gg, P.foam[1], f);
+          b = lerp(b, P.foam[2], f);
         }
         d[k] = r;
         d[k + 1] = gg;
@@ -728,18 +732,9 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     c.lineJoin = "round";
     c.lineCap = "round";
     const lw = (w: number): number => w / sc;
-    wd.paths.land.forEach((p, i) => {
-      c.strokeStyle = `rgba(${INK},${((P.dark ? 0.2 : 0.26) - i * 0.012).toFixed(3)})`;
-      c.lineWidth = lw(0.6);
-      c.stroke(p);
-    });
-    c.strokeStyle = `rgba(${INK},${P.dark ? 0.22 : 0.3})`;
-    c.lineWidth = lw(2.4);
-    c.setLineDash([lw(0.8), lw(3.2)]);
-    c.stroke(wd.paths.hachure);
-    c.setLineDash([]);
-    c.strokeStyle = `rgba(${P.bright},${P.dark ? 0.85 : 0.8})`;
-    c.lineWidth = lw(1.05 + Math.min(0.5, (sc - 1) * 0.15));
+    drawLandArt(c, P, lw, wd);
+    c.strokeStyle = `rgba(${P.coast},${P.dark ? 0.95 : 0.9})`;
+    c.lineWidth = lw(1.3 + Math.min(0.5, (sc - 1) * 0.15));
     c.stroke(wd.paths.coast);
     harbourArt(c, lw);
     if (veil > 0.01) {

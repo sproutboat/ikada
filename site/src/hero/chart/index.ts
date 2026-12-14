@@ -1,7 +1,7 @@
 // The nautical chart: one deterministic map for sproutboat.com, its docs and the ikada site, each with its own camera
 // (wide, raft, corner) on one continuous zoom. The source of truth is ikada's site/src/hero/chart/; other sites vendor
 // a copy with scripts/sync-chart.ts. README.md in this folder is the contract.
-export const CHART_VERSION = "1.1.1";
+export const CHART_VERSION = "1.2.0";
 
 export { freshState, mount, T0, WORDS } from "./scene";
 export type { Backend, Camera, ChartState, Handle, Mask, MountOptions, Rect, Stats, Theme, Tune, Words } from "./scene";

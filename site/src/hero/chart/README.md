@@ -22,9 +22,18 @@ Bump `CHART_VERSION` in `index.ts` when the contract or the picture changes. The
 | `scene.ts`                      | the renderer, the simulation, the cameras, the input, the DOM markers, the mount |
 | `world.ts`                      | the seeded map: depth field, coast, harbour, names, vessels, routes, soundings   |
 | `palette.ts`                    | the two palettes in OKLCH, resolved once                                         |
+| `land.ts`                       | the land: sand tint, beach band, surf line and stipple (the shoreline)           |
 | `handoff.ts`                    | `saveHandoff`, `takeHandoff`, and the two inline scripts for the page            |
 | `measured.ts`                   | the measured wake figures the chart prints, with their source                    |
 | `instrument-serif-italic.woff2` | the italic serif of the place names (loaded by the module, canvas text)          |
+
+## The shoreline
+
+The land is a warm sand pair with a pale beach band along the coast (a dashed inner edge and stipple), a white surf line
+and foam on the sea side, and the depth rings tinted to match. The picture reads a render field `R` (the depth field with
+the coast roughened by seeded noise, faded out within about 100 units of the harbour works); the simulation, vessels,
+routes, soundings and the harbour keep reading the exact field `S`, so nothing on the chart moves. The sand tones are
+OKLCH literals in `palette.ts` (`land`, `land2`, `beach`, `foam`, `landInk`, `coast`); they are chart colours, not ikada tokens.
 
 ## The map is deterministic
 

@@ -14,6 +14,7 @@ const FILES = [
   "scene.ts",
   "world.ts",
   "palette.ts",
+  "land.ts",
   "cameras.ts",
   "handoff.ts",
   "measured.ts",
