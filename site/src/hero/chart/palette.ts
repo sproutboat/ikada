@@ -30,8 +30,14 @@ export interface Palette {
   deep: [number, number, number];
   shallow: [number, number, number];
   shore: [number, number, number];
+  /** the land: two flat tones, the pale beach band along the coast, the surf foam on the sea side */
   land: [number, number, number];
   land2: [number, number, number];
+  beach: [number, number, number];
+  foam: [number, number, number];
+  /** land line work (rings, beach edge, stipple) and the coast line, "r,g,b" */
+  landInk: string;
+  coast: string;
   /** line ink, "r,g,b" */
   ink: string;
   /** bright ink for the coast and harbour works */
@@ -64,8 +70,12 @@ const make = (dark: boolean): Palette => {
       deep: canvas,
       shallow: oklch(0.34, 0.052, 205),
       shore: oklch(0.43, 0.06, 200),
-      land: oklch(0.25, 0.026, 215),
-      land2: oklch(0.3, 0.03, 212),
+      land: oklch(0.46, 0.05, 84),
+      land2: oklch(0.49, 0.055, 81),
+      beach: oklch(0.74, 0.075, 90),
+      foam: oklch(0.62, 0.05, 200),
+      landInk: rgb(oklch(0.9, 0.06, 84)),
+      coast: rgb(oklch(0.96, 0.05, 90)),
       ink: rgb(oklch(0.84, 0.045, 205)),
       bright: rgb(oklch(0.93, 0.03, 195)),
       green: rgb(oklch(0.81, 0.17, 152)),
@@ -89,8 +99,12 @@ const make = (dark: boolean): Palette => {
     deep: canvas,
     shallow: oklch(0.86, 0.045, 218),
     shore: oklch(0.8, 0.06, 215),
-    land: oklch(0.985, 0.006, 95),
-    land2: oklch(0.955, 0.012, 95),
+    land: oklch(0.935, 0.034, 90),
+    land2: oklch(0.91, 0.042, 84),
+    beach: oklch(0.975, 0.036, 96),
+    foam: oklch(0.99, 0.015, 200),
+    landInk: rgb(oklch(0.5, 0.075, 72)),
+    coast: rgb(oklch(0.38, 0.07, 70)),
     ink: rgb(oklch(0.42, 0.06, 225)),
     bright: rgb(oklch(0.3, 0.05, 230)),
     green: rgb(oklch(0.56, 0.16, 152)),

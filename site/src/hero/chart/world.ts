@@ -138,8 +138,57 @@ function* fieldSteps(): Generator<void, Float32Array> {
     for (let i = 0; i < GRID.gw; i++) d[j * GRID.gw + i] = exact(GRID.x0 + i * GRID.cs, GRID.y0 + j * GRID.cs);
     if ((j & 7) === 7) yield;
   }
+  buildRender(d);
   return (sField = d);
 }
+
+// ---------- what the picture draws, apart from what the simulation reads ----------
+// The simulation keeps S (vessels, routes, soundings, the harbour and the raft all read it, so nothing on the chart moves).
+// The picture reads R: S with the coast roughened by seeded noise, faded out within ~100 units of the harbour works and
+// away from the coast. The land tint, its rings, the shoreline band and the coast line are all marched from R.
+let sR: Float32Array | null = null;
+/** how far the drawn coast may stray from the simulation's coast (depth-field units; 0.01 is about 5 world units) */
+const COAST_WARP = 0.055;
+function coastWarp(x: number, y: number, e: number): number {
+  const w = 1 - sstep(0.05, 0.17, Math.abs(e));
+  if (w <= 0) return 0;
+  const hf = sstep(40, 115, Math.hypot(x - BAY[0], y - BAY[1]));
+  if (hf <= 0) return 0;
+  const q = 1 / 800;
+  const n =
+    0.55 * noise(x * q * 7 + 21, y * q * 7 + 5, 4.1) +
+    0.3 * noise(x * q * 17 + 3, y * q * 17 + 40, 5.3) +
+    0.18 * noise(x * q * 38 + 60, y * q * 38 + 7, 6.7);
+  return COAST_WARP * w * hf * n * 1.6;
+}
+function buildRender(d: Float32Array): void {
+  const r = new Float32Array(d.length);
+  for (let j = 0; j < GRID.gh; j++)
+    for (let i = 0; i < GRID.gw; i++) {
+      const k = j * GRID.gw + i;
+      r[k] = d[k]! + coastWarp(GRID.x0 + i * GRID.cs, GRID.y0 + j * GRID.cs, d[k]!);
+    }
+  sR = r;
+}
+function bil(f: Float32Array, x: number, y: number): number {
+  const fx = clamp((x - GRID.x0) / GRID.cs, 0, GRID.gw - 1.001);
+  const fy = clamp((y - GRID.y0) / GRID.cs, 0, GRID.gh - 1.001);
+  const i = fx | 0;
+  const j = fy | 0;
+  const tx = fx - i;
+  const ty = fy - j;
+  const k = j * GRID.gw + i;
+  return lerp(lerp(f[k]!, f[k + 1]!, tx), lerp(f[k + GRID.gw]!, f[k + GRID.gw + 1]!, tx), ty);
+}
+/** the depth field the picture draws: S, with the coast roughened */
+export function R(x: number, y: number): number {
+  field();
+  return bil(sR!, x, y);
+}
+export const renderGrid = (): Float32Array => {
+  field();
+  return sR!;
+};
 function field(): Float32Array {
   if (sField) return sField;
   const g = fieldSteps();
@@ -407,7 +456,7 @@ export interface World {
   /** where a vessel may not be placed or launched (the headline's calm sea in the wide view), world rects */
   quiet: { x0: number; y0: number; x1: number; y1: number }[];
   /** the grid of static depths (3 units), for the screen-grid contours */
-  paths: { land: Path2D[]; hachure: Path2D; coast: Path2D };
+  paths: { land: Path2D[]; coast: Path2D };
   /** is this world point sea deep enough for a vessel to be launched on */
   launchable(x: number, y: number, manual?: boolean): boolean;
 }
@@ -535,18 +584,17 @@ function* worldSteps(): Generator<void, World> {
   }
 
   // static vector strokes in world space (stroked later under the camera's transform)
+  const rf = renderGrid();
   const land: Path2D[] = [];
   for (const L of [0.1, 0.2, 0.3, 0.42, 0.55, 0.7, 0.86, 1.05]) {
     const p = new Path2D();
-    march(f, GRID.gw, GRID.gh, GRID.cs, L, p, GRID.x0, GRID.y0);
+    march(rf, GRID.gw, GRID.gh, GRID.cs, L, p, GRID.x0, GRID.y0);
     land.push(p);
     yield;
   }
-  const hachure = new Path2D();
-  march(f, GRID.gw, GRID.gh, GRID.cs, 0.035, hachure, GRID.x0, GRID.y0);
   yield;
   const coast = new Path2D();
-  march(f, GRID.gw, GRID.gh, GRID.cs, 0, coast, GRID.x0, GRID.y0);
+  march(rf, GRID.gw, GRID.gh, GRID.cs, 0, coast, GRID.x0, GRID.y0);
 
   cached = {
     harbour,
@@ -558,7 +606,7 @@ function* worldSteps(): Generator<void, World> {
     routes,
     soundings,
     quiet,
-    paths: { land, hachure, coast },
+    paths: { land, coast },
     // the idle demo launches far from the harbour in deep water; a press may launch anywhere on the sea
     launchable: (x, y, manual = false) =>
       S(x, y) < (manual ? -0.1 : -0.2) &&
