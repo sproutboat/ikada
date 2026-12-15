@@ -6,4 +6,4 @@ on:
     branches: [main]
 jobs:
   policy:
-    uses: sproutboat/.github/.github/workflows/policy.yml@7480040899443b64610ed7b4ee631e59285323c1
+    uses: sproutboat/.github/.github/workflows/policy.yml@eb2b69b0f18bdd0f5e34842691f4f62fa0c63fb3
