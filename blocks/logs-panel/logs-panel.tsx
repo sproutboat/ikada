@@ -127,8 +127,11 @@ const LEVELS: { value: LogLevel | "all"; label: string }[] = [
   { value: "error", label: "Error" },
 ];
 
-const levelStatus: Record<LogLevel, Status> = { info: "neutral", warn: "warning", error: "danger" };
-const levelText: Record<LogLevel, string> = { info: "text-fg-muted", warn: "text-warn-fg", error: "text-danger-fg" };
+const levelStatus = { info: "neutral", warn: "warning", error: "danger" } satisfies Record<LogLevel, Status>;
+const levelText = { info: "text-fg-muted", warn: "text-warn-fg", error: "text-danger-fg" } satisfies Record<
+  LogLevel,
+  string
+>;
 
 /** 14:58:21.402, always UTC. */
 const clock = (t: number) => new Date(t).toISOString().slice(11, 23);

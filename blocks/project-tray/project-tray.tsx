@@ -108,7 +108,19 @@ export const sampleProjects: Project[] = [
   { slug: "reed", name: "Reed", sprouts: [] },
 ];
 
-const look: Record<SproutStatus, { status: Status; live?: boolean; pulse?: boolean }> = {
+interface SproutLook {
+  status: Status;
+  live?: boolean;
+  pulse?: boolean;
+}
+interface SproutLooks {
+  live: SproutLook;
+  deploying: SproutLook;
+  deploy_failed: SproutLook;
+  paused: SproutLook;
+  not_deployed: SproutLook;
+}
+const look: SproutLooks = {
   live: { status: "success", live: true },
   deploying: { status: "info", pulse: true },
   deploy_failed: { status: "danger" },

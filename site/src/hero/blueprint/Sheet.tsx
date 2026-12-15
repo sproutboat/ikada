@@ -13,7 +13,7 @@ const mergeSegs = (segs: Seg[]): Seg[] => {
   for (const s of segs) by.set(s.k, (by.get(s.k) ?? "") + s.d);
   return [...by].map(([k, d]) => ({ k, d }));
 };
-const sv = (o: Record<string, string | number>): CSSProperties => o as unknown as CSSProperties;
+const sv = (o: Record<`--${string}`, string | number>): CSSProperties => o as CSSProperties;
 
 // ------------------------------------------------------------------ layout
 interface Label {
@@ -479,7 +479,7 @@ export function Sheet({
   const raftP = L.raft;
   const m = L.m;
   const { W, H } = L;
-  const partGeo: Record<PartId, PartGeo> = {
+  const partGeo = {
     lashings: geo.lashings,
     buoy: geo.buoy,
     logA: geo.logA,
@@ -487,7 +487,7 @@ export function Sheet({
     cleat: geo.cleat,
     boards: geo.boards,
     sprout: geo.sprout,
-  };
+  } satisfies Record<PartId, PartGeo>;
   const paint: PartId[] = ["lashings", "buoy", "logA", "logB", "cleat", "boards", "sprout"];
   const B0 = 780; // ms after the click when the first stroke starts
   const labelOf = (id: PartId): Label => L.labels.find((l) => l.id === id)!;

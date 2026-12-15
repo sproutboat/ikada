@@ -17,12 +17,14 @@ import { cn, focusRing, pressMotion } from "../../src/lib/cn";
 import { formatBytes } from "../../src/lib/format";
 import { CheckIcon, KeyIcon, SearchIcon, TrashIcon, UndoIcon } from "../../src/lib/icons";
 
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
 export interface KvEntry {
   key: string;
   /** The stored value as text; JSON is pretty-printed in the detail pane. */
   value: string;
   /** Optional metadata stored with the key (`put(key, value, { metadata })`). */
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, JsonValue>;
   /** Seconds until the key expires; omit for keys that never expire. */
   expiresIn?: number;
   /** Seconds since the key was last written. */
@@ -40,7 +42,7 @@ export interface KvBrowserProps {
   className?: string;
 }
 
-const json = (value: unknown): string => JSON.stringify(value);
+const json = <T,>(value: T): string => JSON.stringify(value);
 
 /** Sample data: a namespace a small shop's edge code reads for sessions, flags, short links and rate limits. */
 export const sampleEntries: KvEntry[] = [
@@ -133,8 +135,9 @@ const sizeOf = (entry: KvEntry): number => new TextEncoder().encode(entry.key + 
 
 function pretty(text: string): string | null {
   try {
-    const parsed: unknown = JSON.parse(text);
-    return typeof parsed === "object" && parsed !== null ? JSON.stringify(parsed, null, 2) : null;
+    const parsed: JsonValue = JSON.parse(text);
+    const tag = Object.prototype.toString.call(parsed);
+    return tag === "[object Object]" || tag === "[object Array]" ? JSON.stringify(parsed, null, 2) : null;
   } catch {
     return null;
   }

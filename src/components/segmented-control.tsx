@@ -30,7 +30,10 @@ export interface SegmentedControlProps<T extends string = string> {
   className?: string;
 }
 
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const isString = <T,>(value: T): value is Extract<T, string> =>
+  Object.prototype.toString.call(value) === "[object String]";
+
+const useIsomorphicLayoutEffect = globalThis.window === undefined ? useEffect : useLayoutEffect;
 
 interface Box {
   x: number;
@@ -62,7 +65,7 @@ function usePebble(value: string) {
       );
     };
     measure();
-    if (typeof ResizeObserver === "undefined") return undefined;
+    if (globalThis.ResizeObserver === undefined) return undefined;
     const observer = new ResizeObserver(measure);
     observer.observe(group);
     return () => observer.disconnect();
@@ -96,7 +99,7 @@ function useScrollEdges(ref: RefObject<HTMLDivElement | null>, value: string): C
     };
     update();
     group.addEventListener("scroll", update, { passive: true });
-    if (typeof ResizeObserver === "undefined") return () => group.removeEventListener("scroll", update);
+    if (globalThis.ResizeObserver === undefined) return () => group.removeEventListener("scroll", update);
     const observer = new ResizeObserver(update);
     observer.observe(group);
     return () => {
@@ -122,7 +125,7 @@ function useScrollEdges(ref: RefObject<HTMLDivElement | null>, value: string): C
 }
 
 function getComputedStyleDirection(el: HTMLElement | null): "ltr" | "rtl" {
-  return el && typeof getComputedStyle !== "undefined" && getComputedStyle(el).direction === "rtl" ? "rtl" : "ltr";
+  return el && globalThis.getComputedStyle !== undefined && getComputedStyle(el).direction === "rtl" ? "rtl" : "ltr";
 }
 
 /**
@@ -191,7 +194,7 @@ export function SegmentedControl<T extends string = string>({
             "focus-visible:outline-offset-0",
           )}
         >
-          {typeof option.label === "string" ? (
+          {isString(option.label) ? (
             <span className="max-w-64 min-w-0 truncate" title={option.label}>
               {option.label}
             </span>

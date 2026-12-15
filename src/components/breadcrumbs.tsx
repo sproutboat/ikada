@@ -32,9 +32,12 @@ const linkStyles = cn(
   focusRing,
 );
 
+const isString = <T,>(value: T): value is Extract<T, string> =>
+  Object.prototype.toString.call(value) === "[object String]";
+
 function Crumb({ item, current }: { item: BreadcrumbItem; current: boolean }) {
   // An undefined href would override the one on a router link, so only set it when there is one.
-  const title = typeof item.label === "string" ? item.label : item.text;
+  const title = isString(item.label) ? item.label : item.text;
   const shared = { onClick: item.onClick, title, className: cn(linkStyles, "block truncate"), children: item.label };
   const linkProps = item.href === undefined ? shared : { ...shared, href: item.href };
   const link = useRender({

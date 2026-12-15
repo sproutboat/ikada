@@ -45,15 +45,28 @@ export function makeIso(
   };
 }
 
-function box(
-  I: Iso,
-  x0: number,
-  x1: number,
-  y0: number,
-  y1: number,
-  z0: number,
-  z1: number,
-): { faces: string[]; sil: string } {
+interface BoxGeo {
+  faces: string[];
+  sil: string;
+}
+interface BoardGeo {
+  fills: string[];
+  segs: Seg[];
+  sil: string;
+}
+export interface IsoParts {
+  lashings: PartGeo;
+  buoy: PartGeo;
+  logA: PartGeo;
+  logB: PartGeo;
+  cleat: PartGeo;
+  boards: PartGeo;
+  sprout: PartGeo;
+  axes: Seg[];
+  tops: { logTop: V; boardsTop: V; sproutBase: V };
+}
+
+function box(I: Iso, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): BoxGeo {
   const { P } = I;
   return {
     faces: [
@@ -145,7 +158,7 @@ function log(I: Iso, y: number): PartGeo {
   return { fills: [sil], segs, anchor: P(x1, y - r, z), hit: sil };
 }
 
-function board(I: Iso, x: number, z0: number): { fills: string[]; segs: Seg[]; sil: string } {
+function board(I: Iso, x: number, z0: number): BoardGeo {
   const b = box(I, x - R.boardW / 2, x + R.boardW / 2, -R.boardL / 2, R.boardL / 2, z0, z0 + R.boardT);
   const { P } = I;
   const segs: Seg[] = b.faces.map((d) => ({ d, k: "main" as Kind }));
@@ -162,17 +175,7 @@ function board(I: Iso, x: number, z0: number): { fills: string[]; segs: Seg[]; s
   return { fills: [b.sil], segs, sil: b.sil };
 }
 
-export function buildIso(I: Iso): {
-  lashings: PartGeo;
-  buoy: PartGeo;
-  logA: PartGeo;
-  logB: PartGeo;
-  cleat: PartGeo;
-  boards: PartGeo;
-  sprout: PartGeo;
-  axes: Seg[];
-  tops: { logTop: V; boardsTop: V; sproutBase: V };
-} {
+export function buildIso(I: Iso): IsoParts {
   const { P } = I;
   // ---- boards
   const bx = [-R.pitch, 0, R.pitch];

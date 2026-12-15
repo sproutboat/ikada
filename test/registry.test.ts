@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildRegistry, sourceFiles } from "../scripts/build-registry";
+import { buildRegistry, sourceFiles, type CssTree } from "../scripts/build-registry";
 import { colorNames } from "../tokens/tokens";
 
 const URL = "https://example.test/ikada/r";
@@ -65,9 +65,8 @@ describe("shadcn registry", () => {
     const base = css["@layer base"] as Record<string, Record<string, string>>;
     expect(base[":root"]?.["--sb-spring-bob"]).toMatch(/^linear\(0, /);
     expect(base[":root"]?.["--sb-offset-press"]).toBe("calc(1px * var(--sb-move))");
-    const reduced = (
-      base["@media (prefers-reduced-motion: reduce)"] as unknown as Record<string, Record<string, string>>
-    )[":root"];
+    const media = (css["@layer base"] as CssTree)["@media (prefers-reduced-motion: reduce)"] as CssTree;
+    const reduced = media[":root"] as Record<string, string>;
     expect(reduced?.["--sb-spring-bob"]).toBe("cubic-bezier(0.23, 1, 0.32, 1)");
     expect(base[':root[data-motion="reduce"]']?.["--sb-move"]).toBe("0");
     for (const name of ["sb-wake", "sb-bob", "sb-sprout", "sb-sprout-ring", "sb-breathe"])

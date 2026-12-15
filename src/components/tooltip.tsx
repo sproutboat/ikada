@@ -34,12 +34,10 @@ export function Tooltip({ content, children, side = "top", delay, defaultOpen, c
   // While it is open, the trigger is described by it.
   const id = useId();
   const [open, setOpen] = useState(Boolean(defaultOpen));
+  const describedBy = { "aria-describedby": open ? id : undefined };
   return (
     <BaseTooltip.Root defaultOpen={defaultOpen} onOpenChange={setOpen}>
-      <BaseTooltip.Trigger
-        render={cloneElement(children, { "aria-describedby": open ? id : undefined } as Record<string, unknown>)}
-        delay={delay}
-      />
+      <BaseTooltip.Trigger render={cloneElement(children, describedBy)} delay={delay} />
       <BaseTooltip.Portal container={container}>
         <BaseTooltip.Positioner
           side={side === "start" ? "inline-start" : side === "end" ? "inline-end" : side}

@@ -52,8 +52,12 @@ export const topNav = [
   { href: href("/motion"), label: "Motion", match: (p: string) => p.endsWith("/motion") },
 ];
 
+export interface Pager {
+  prev?: NavLink;
+  next?: NavLink;
+}
 /** Previous and next page in sidebar order, within the same group. */
-export function pager(current: string): { prev?: NavLink; next?: NavLink } {
+export function pager(current: string): Pager {
   for (const g of sideNav) {
     const i = g.links.findIndex((l) => l.href === current);
     if (i >= 0) return { prev: g.links[i - 1], next: g.links[i + 1] };
@@ -81,7 +85,13 @@ export const registryUrl = (name: string): string => `${REGISTRY_URL}/${name}.js
 /** shadcn's own commands for each package manager. */
 export const PMS = ["npm", "pnpm", "bun", "yarn"] as const;
 export type Pm = (typeof PMS)[number];
-export function addCommands(names: string | string[]): Record<Pm, string> {
+export interface PmCommands {
+  npm: string;
+  pnpm: string;
+  bun: string;
+  yarn: string;
+}
+export function addCommands(names: string | string[]): PmCommands {
   const args = (Array.isArray(names) ? names : [names])
     .map((n) => (n.startsWith("http") || n.startsWith("@") ? n : registryUrl(n)))
     .join(" ");

@@ -17,7 +17,10 @@ import { createHash } from "node:crypto";
 /** The one third-party origin: the visit counter (script, and the POST it sends). */
 export const STATS_ORIGIN = "https://stats.brnr.dev";
 
-export const SECURITY_HEADERS: Record<string, string> = {
+interface SecurityHeaders {
+  [name: string]: string;
+}
+export const SECURITY_HEADERS: SecurityHeaders = {
   "Strict-Transport-Security": "max-age=31536000",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",

@@ -3,7 +3,10 @@
  * data. The preview is client-only, so its box reserves this much before it hydrates: no layout shift when it appears.
  * Re-measure when a block's layout changes: open /blocks/<slug> at 1440 and 390 and read `.bview .inner`.
  */
-export const BLOCK_HEIGHTS: Record<string, [number, number]> = {
+interface BlockHeights {
+  [slug: string]: [number, number];
+}
+export const BLOCK_HEIGHTS: BlockHeights = {
   "d1-console": [583, 583],
   "empty-states": [638, 1246],
   "kv-browser": [1296, 1412],

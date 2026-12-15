@@ -9,7 +9,7 @@ import { IkadaMark } from "./IkadaMark";
  * The live preview of one block: blocks/<slug>/<slug>.tsx, rendered with no props so it shows
  * its sample data. Each block is its own chunk, loaded on its page only.
  */
-const modules = import.meta.glob<Record<string, unknown>>("../../../blocks/*/*.tsx");
+const modules = import.meta.glob<Record<string, ComponentType | undefined>>("../../../blocks/*/*.tsx");
 
 const pascal = (slug: string): string =>
   slug
@@ -21,7 +21,11 @@ const pascal = (slug: string): string =>
  * Props that point a block's sample links at real pages of this site. The registry source keeps
  * its neutral defaults (in-app fragments); only the preview here is retargeted.
  */
-const siteProps: Record<string, Record<string, unknown>> = {
+type BlockProp = string | (() => void);
+interface SiteProps {
+  [slug: string]: Record<string, BlockProp>;
+}
+const siteProps: SiteProps = {
   "project-tray": {
     projectHref: () => demo.projects,
     sproutHref: () => demo.projects,
@@ -45,7 +49,7 @@ function load(slug: string): ComponentType {
   const made: ComponentType = loader
     ? lazy(() =>
         loader().then((mod) => {
-          const Block = mod[pascal(slug)] as ComponentType | undefined;
+          const Block = mod[pascal(slug)];
           if (!Block) throw new Error(`blocks/${slug}/${slug}.tsx does not export ${pascal(slug)}`);
           const props = siteProps[slug];
           return { default: props ? () => <Block {...props} /> : Block };

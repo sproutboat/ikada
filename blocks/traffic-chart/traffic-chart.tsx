@@ -35,7 +35,11 @@ const RANGES = [
   { value: "7d", label: "7 days" },
 ] as const satisfies readonly { value: TrafficRange; label: string }[];
 
-const RANGE_TEXT: Record<TrafficRange, string> = { "1h": "last hour", "24h": "last 24 hours", "7d": "last 7 days" };
+const RANGE_TEXT = {
+  "1h": "last hour",
+  "24h": "last 24 hours",
+  "7d": "last 7 days",
+} satisfies Record<TrafficRange, string>;
 
 /** Deterministic noise, so the sample looks real and renders the same every time. */
 function seeded(seed: number): () => number {

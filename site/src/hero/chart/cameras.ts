@@ -12,8 +12,12 @@ const sstep = (a: number, b: number, x: number): number => {
 /** 0 landscape .. 1 portrait, by aspect (the same blend the chart's cameras use) */
 export const portraitWeight = (w: number, h: number): number => sstep(1.12, 0.78, w / h);
 
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
 /** the raft marker's position on a canvas of w x h CSS px, under the `raft` camera */
-export function raftScreenPx(w: number, h: number): { x: number; y: number } {
+export function raftScreenPx(w: number, h: number): ScreenPoint {
   const pw = portraitWeight(w, h);
   return {
     x: (RAFT_UV.land[0] + (RAFT_UV.port[0] - RAFT_UV.land[0]) * pw) * w,

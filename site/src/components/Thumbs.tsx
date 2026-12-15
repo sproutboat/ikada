@@ -8,7 +8,9 @@ import type { Preview } from "../examples/types";
  * each block's own sample render. The wrapper in the Astro page makes them inert.
  */
 const examples = import.meta.glob<{ preview?: Preview; thumb?: Preview }>("../examples/*.tsx", { eager: true });
-const blockMods = import.meta.glob<Record<string, unknown>>("../../../blocks/*/*.tsx", { eager: true });
+const blockMods = import.meta.glob<Record<string, ComponentType | undefined>>("../../../blocks/*/*.tsx", {
+  eager: true,
+});
 
 const pascal = (slug: string): string =>
   slug
@@ -24,7 +26,7 @@ export function ComponentThumb({ slug }: { slug: string }) {
 }
 
 export function BlockThumb({ slug }: { slug: string }) {
-  const Block = blockMods[`../../../blocks/${slug}/${slug}.tsx`]?.[pascal(slug)] as ComponentType | undefined;
+  const Block = blockMods[`../../../blocks/${slug}/${slug}.tsx`]?.[pascal(slug)];
   if (!Block) return null;
   return (
     <TooltipProvider>

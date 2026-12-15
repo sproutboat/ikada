@@ -258,7 +258,7 @@ function Waitlist({
           placeholder="Choose one"
           options={useCases}
           invalid={Boolean(errors.useCase)}
-          onValueChange={(value) => setUseCase(typeof value === "string" ? value : null)}
+          onValueChange={(value) => setUseCase(value)}
         />
       </Field>
       <Field label="Anything we should know?" description="Optional. Your framework, or what you are missing today.">

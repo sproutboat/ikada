@@ -48,6 +48,9 @@ export const sampleRegions = [
   { value: "us-east", label: "Virginia (us-east)" },
 ];
 
+const isString = <T,>(value: T): value is Extract<T, string> =>
+  Object.prototype.toString.call(value) === "[object String]";
+
 const RETENTION = [
   { value: "1", label: "1 day", description: "Enough for a live tail and today's errors." },
   { value: "3", label: "3 days", description: "The free plan's limit." },
@@ -230,7 +233,7 @@ export function SettingsSection({
             <Select
               value={values.region}
               options={regions}
-              onValueChange={(next) => typeof next === "string" && set("region", next)}
+              onValueChange={(next) => isString(next) && set("region", next)}
             />
           </Field>
         </div>
@@ -262,7 +265,7 @@ export function SettingsSection({
           aria-label="Keep logs for"
           options={RETENTION}
           value={values.retentionDays}
-          onValueChange={(next) => typeof next === "string" && set("retentionDays", next)}
+          onValueChange={(next) => isString(next) && set("retentionDays", next)}
         />
       </Section>
 

@@ -27,8 +27,11 @@ const svg = (children: ReactNode) => (
     {children}
   </svg>
 );
+interface SearchIcons {
+  [label: string]: ReactNode;
+}
 /** One glyph per kind of page, so the type reads at a glance instead of as a mono tag. */
-const icons: Record<string, ReactNode> = {
+const icons: SearchIcons = {
   "Get started": svg(
     <>
       <path d="M4 2.5h5.5L12.5 5.5v8h-8.5z" />

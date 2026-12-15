@@ -2,5 +2,7 @@ import type { ChartTooltipContent, ChartTooltipRow } from "@tanstack/charts/tool
 
 /** The hover card both Sparkline and TimeseriesChart show: an optional title (usually the time) over one swatch row per series. */
 export function tooltipCard(title: string | undefined, rows: readonly ChartTooltipRow[]): ChartTooltipContent {
-  return { ...(title ? { title } : {}), rows };
+  const card: ChartTooltipContent = { rows };
+  if (title) card.title = title;
+  return card;
 }

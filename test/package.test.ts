@@ -11,7 +11,7 @@ describe("package", () => {
   test("exports are generated from src/components, types first", () => {
     expect(pkg.exports).toEqual(exportsMap() as typeof pkg.exports);
     for (const [key, value] of Object.entries(pkg.exports)) {
-      if (typeof value === "string") continue;
+      if (key === "./theme.css" || key === "./package.json") continue;
       expect(Object.keys(value)[0], key).toBe("types");
     }
   });

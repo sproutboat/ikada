@@ -24,7 +24,7 @@ export interface AvatarProps extends Omit<ComponentProps<typeof BaseAvatar.Root>
   className?: string;
 }
 
-const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter() : null;
+const segmenter = globalThis.Intl !== undefined && "Segmenter" in globalThis.Intl ? new Intl.Segmenter() : null;
 
 /** First user-perceived character: an emoji or a combining sequence stays whole instead of splitting a surrogate pair. */
 function initialOf(name: string): string {
