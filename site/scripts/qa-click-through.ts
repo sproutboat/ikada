@@ -68,7 +68,7 @@ async function describe(p: Page, sel: string): Promise<string> {
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 40);
-    return `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el.className && typeof el.className === "string" ? "." + el.className.split(" ").slice(0, 2).join(".") : ""} "${t}"`;
+    return `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el instanceof HTMLElement && el.className ? "." + el.className.split(" ").slice(0, 2).join(".") : ""} "${t}"`;
   }, sel)) as string;
 }
 

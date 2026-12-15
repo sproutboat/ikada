@@ -17,8 +17,16 @@ const dist = join(root, "dist");
 /** Source modules that are helpers, not importable components. */
 const INTERNAL = new Set(["status", "toast-api"]);
 
+export interface ExportEntry {
+  types: string;
+  default: string;
+}
+interface ExportsMap {
+  [subpath: string]: ExportEntry | string;
+}
+
 /** The `exports` map: types first, one subpath per component, the barrel, charts, tokens, CSS. */
-export function exportsMap(): Record<string, unknown> {
+export function exportsMap(): ExportsMap {
   const entry = (path: string) => ({ types: `./dist/${path}.d.ts`, default: `./dist/${path}.js` });
   const components = readdirSync(join(root, "src/components"))
     .filter((f) => f.endsWith(".tsx") && !INTERNAL.has(f.replace(/\.tsx$/, "")))

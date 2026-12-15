@@ -367,8 +367,12 @@ const EXTRA = [
   "maps",
 ];
 
+export interface AppName {
+  n: string;
+  host: string;
+}
 /** a name for the i-th app: the first 24 are fixed, later ones are derived (and used by vessels launched by clicks) */
-export function appName(i: number): { n: string; host: string } {
+export function appName(i: number): AppName {
   const n = i < HOSTN.length ? HOSTN[i]! : `${EXTRA[i % EXTRA.length]}-${100 + ((i * 37) % 900)}`;
   return { n, host: `${n}.${ACCT[i % ACCT.length]}.sproutboat.app` };
 }

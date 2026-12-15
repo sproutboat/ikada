@@ -213,7 +213,22 @@ interface CamDef {
   v: number;
   z: number;
 }
-function camDefs(w: World): Record<Camera, { land: CamDef; port: CamDef }> {
+interface CamPair {
+  land: CamDef;
+  port: CamDef;
+}
+interface CamDefs {
+  wide: CamPair;
+  raft: CamPair;
+  harbour: CamPair;
+  corner: CamPair;
+}
+interface ResolvedCam {
+  cx: number;
+  cy: number;
+  lz: number;
+}
+function camDefs(w: World): CamDefs {
   return {
     wide: {
       land: { wx: WW / 2, wy: WH / 2, u: 0.5, v: 0.5, z: 1 },
@@ -231,7 +246,7 @@ function camDefs(w: World): Record<Camera, { land: CamDef; port: CamDef }> {
   };
 }
 /** the framing of a camera for a canvas size: centre (world) and log zoom over cover-fit */
-function resolveCam(w: World, name: Camera, W: number, H: number): { cx: number; cy: number; lz: number } {
+function resolveCam(w: World, name: Camera, W: number, H: number): ResolvedCam {
   const def = camDefs(w)[name];
   const pw = sstep(1.12, 0.78, W / H); // 0 landscape .. 1 portrait
   const m = (k: keyof CamDef): number => lerp(def.land[k], def.port[k], pw);
@@ -394,7 +409,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
   let pal: Palette = palette(opts.theme);
   let reduced = !!opts.reduced;
   let mob = false;
-  let st = null as unknown as ChartState;
+  let st!: ChartState;
   let dprCap = maxDpr;
 
   // layers: the base (tint, land, graticule, names, harbour), the contours (and routes), composed under the live fx
@@ -434,7 +449,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
         ? structuredClone(state)
         : freshState(opts.camera, W, H, opts.theme, opts.mask ?? NOMASK, reduced);
     st.theme = opts.theme;
-    if (typeof st.cz !== "number") st.cz = st.t;
+    if (!Number.isFinite(st.cz)) st.cz = st.t;
     rebuildShips();
   }
   function rebuildShips(): void {

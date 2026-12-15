@@ -11,6 +11,9 @@ import { useEffect, useImperativeHandle, useRef, type ComponentProps, type Ref }
 import { mount, wire, type IkadaMarkMotion } from "./ikada-mark-motion";
 import { M16, M24 } from "./ikada-mark-paths";
 
+const isNumber = <T,>(value: T): value is Extract<T, number> =>
+  Object.prototype.toString.call(value) === "[object Number]";
+
 export interface IkadaMarkHandle {
   /** Start or stop the loading loop. Starts after `delay` ms (400 by default). */
   loading(on: boolean, options?: { delay?: number }): void;
@@ -50,7 +53,7 @@ export function IkadaMark({
   className,
   ...props
 }: IkadaMarkProps) {
-  const small = typeof size === "number" && size <= 16;
+  const small = isNumber(size) && size <= 16;
   const svg = useRef<SVGSVGElement>(null);
   const api = useRef<IkadaMarkMotion | null>(null);
   const wasSuccess = useRef(success);

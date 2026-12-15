@@ -217,7 +217,10 @@ export interface BlockSource {
 
 /** Sentence case for block titles, keeping acronyms: "kv-browser" is "KV browser". */
 const ACRONYMS = new Set(["kv", "d1", "r2", "sql", "api"]);
-const TITLES: Record<string, string> = { "sign-in-card": "Sign-in card" };
+interface BlockTitles {
+  [name: string]: string;
+}
+const TITLES: BlockTitles = { "sign-in-card": "Sign-in card" };
 export const blockTitle = (name: string): string =>
   TITLES[name] ??
   name

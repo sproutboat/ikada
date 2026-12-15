@@ -15,6 +15,9 @@ export interface BadgeProps extends ComponentProps<"span"> {
   sprout?: boolean;
 }
 
+const isStringNode = <T,>(value: T): value is Extract<T, string> =>
+  Object.prototype.toString.call(value) === "[object String]";
+
 /** A short status or label in a soft tinted pill. With `dot`, a status shape leads the text. */
 export function Badge({
   tone = "neutral",
@@ -40,7 +43,7 @@ export function Badge({
       {...props}
     >
       {dot ? <StatusGlyph tone={tone} live={live} sprout={sprout} /> : null}
-      {typeof children === "string" ? (
+      {isStringNode(children) ? (
         <span className="min-w-0 truncate" title={children}>
           {children}
         </span>

@@ -18,7 +18,7 @@ export function afterFirstPaint(fn: () => void, max = 1200): void {
   };
   // observe() ignores a type the browser does not know instead of throwing, so ask first
   const supported =
-    typeof PerformanceObserver !== "undefined" &&
+    globalThis.PerformanceObserver !== undefined &&
     PerformanceObserver.supportedEntryTypes?.includes("largest-contentful-paint");
   if (supported) {
     try {

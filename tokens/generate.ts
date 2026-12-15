@@ -45,17 +45,34 @@ export const offsetProperties = (): Record<string, string> =>
     Object.entries(motion.offset).map(([k, v]) => [`--sb-offset-${k}`, `calc(${v}px * var(--sb-move))`]),
   );
 
+interface CssVariables {
+  [name: string]: string;
+}
+interface CssDeclarations {
+  [property: string]: string;
+}
+interface AtProperties {
+  [name: string]: CssDeclarations;
+}
+interface MotionKeyframe {
+  note: string;
+  frames: Record<string, CssDeclarations>;
+}
+interface MotionKeyframes {
+  [name: string]: MotionKeyframe;
+}
+
 /** What reduced motion (the media query or data-motion="reduce") sets on :root. */
-export const reducedMotionProperties = (): Record<string, string> => ({ "--sb-move": "0", ...springProperties(true) });
+export const reducedMotionProperties = (): CssVariables => ({ "--sb-move": "0", ...springProperties(true) });
 
 /** Registered custom properties, so a keyframe can animate the focus wake's spread and alpha. */
-export const motionAtProperties: Record<string, Record<string, string>> = {
+export const motionAtProperties: AtProperties = {
   "--sb-wake": { syntax: '"<length>"', inherits: "false", "initial-value": "0px" },
   "--sb-wake-alpha": { syntax: '"<percentage>"', inherits: "false", "initial-value": "0%" },
 };
 
 /** One-shot effects that are never interrupted. Everything else is a transition. */
-export const motionKeyframes: Record<string, { note: string; frames: Record<string, Record<string, string>> }> = {
+export const motionKeyframes: MotionKeyframes = {
   "sb-wake": {
     note: "The focus wake: a halo ripples out once from the 2px ring.",
     frames: {

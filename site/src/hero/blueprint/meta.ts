@@ -9,7 +9,7 @@ export interface PartMeta {
   note: string;
   snippet: string;
 }
-export const META: Record<PartId, PartMeta> = {
+export const META = {
   sprout: {
     id: "sprout",
     comp: "Button",
@@ -47,4 +47,4 @@ export const META: Record<PartId, PartMeta> = {
     snippet: '<Tooltip content="Copy hostname">…</Tooltip>',
   },
   buoy: { id: "buoy", comp: "Toast", note: "the buoy that surfaces", snippet: 'toast.add({ title: "Deployed" })' },
-};
+} satisfies Record<PartId, PartMeta>;

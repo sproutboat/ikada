@@ -39,7 +39,8 @@ export function tv<const V extends Variants>(config: {
     cn(
       config.base,
       Object.keys(config.variants).map((group) => {
-        const chosen = (props as Record<string, unknown>)[group] ?? config.defaultVariants?.[group];
+        const key = group as keyof TvProps<V>;
+        const chosen = props[key] ?? config.defaultVariants?.[group];
         return chosen == null ? null : config.variants[group]?.[String(chosen)];
       }),
       props.className,

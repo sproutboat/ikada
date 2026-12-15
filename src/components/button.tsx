@@ -48,14 +48,16 @@ export const buttonStyles = tv({
  * What the button says, as a string: the same text and the same icons give the same key. A different key is a
  * different label, and the button morphs to it.
  */
+const isString = <T,>(value: T): value is Extract<T, string> =>
+  Object.prototype.toString.call(value) === "[object String]";
+
 function contentKey(node: ReactNode): string {
   return Children.toArray(node)
     .map((child) => {
       if (!isValidElement<{ children?: ReactNode }>(child)) return String(child);
-      const type =
-        typeof child.type === "string"
-          ? child.type
-          : ((child.type as { displayName?: string }).displayName ?? child.type.name);
+      const type = isString(child.type)
+        ? child.type
+        : ((child.type as { displayName?: string }).displayName ?? child.type.name);
       return `<${type}>${contentKey(child.props.children)}`;
     })
     .join("");
@@ -87,7 +89,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   // A plain-text label truncates with an ellipsis instead of breaking the layout.
-  const label = typeof children === "string" ? <span className="min-w-0 truncate">{children}</span> : children;
+  const label = isString(children) ? <span className="min-w-0 truncate">{children}</span> : children;
   return (
     <BaseButton
       data-slot="button"

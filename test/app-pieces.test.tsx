@@ -250,11 +250,11 @@ describe("Pagination", () => {
         for (let p = 1; p <= count; p += 1) {
           const r = pageRange(p, count, siblings);
           widths.add(r.length);
-          const nums = r.filter((e): e is number => typeof e === "number");
+          const nums = r.filter((e): e is number => e !== "gap-start" && e !== "gap-end");
           expect(nums.includes(p)).toBe(true);
           // a gap stands for at least two pages
           r.forEach((e, i) => {
-            if (typeof e === "number") return;
+            if (e !== "gap-start" && e !== "gap-end") return;
             const before = e === "gap-start" ? 1 : (r[i - 1] as number);
             const after = e === "gap-start" ? (r[i + 1] as number) : (r[i + 1] as number);
             expect(after - before - 1).toBeGreaterThanOrEqual(2);

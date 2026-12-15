@@ -161,7 +161,7 @@ SELECT id, name, price, stock FROM plants ORDER BY stock DESC LIMIT 8;`;
 const SELECT_RE =
   /^SELECT\s+(.+?)\s+FROM\s+([A-Za-z_]\w*)(?:\s+WHERE\s+([A-Za-z_]\w*)\s*=\s*('(?:[^']|'')*'|-?\d+(?:\.\d+)?|NULL))?(?:\s+ORDER\s+BY\s+([A-Za-z_]\w*)(?:\s+(ASC|DESC))?)?(?:\s+LIMIT\s+(\d+))?$/i;
 
-const SHAPE = "SELECT columns FROM table [WHERE column = value] [ORDER BY column [DESC]] [LIMIT n]";
+const SELECT_FORM = "SELECT columns FROM table [WHERE column = value] [ORDER BY column [DESC]] [LIMIT n]";
 
 function literal(raw: string): SqlValue {
   if (/^NULL$/i.test(raw)) return null;
@@ -188,8 +188,8 @@ export function runSelect(sql: string, tables: SqlTable[]): QueryResult {
     const verb = text.split(" ")[0]?.toUpperCase() ?? "";
     throw new Error(
       verb === "SELECT"
-        ? `This console understands ${SHAPE}.`
-        : `${verb} is not supported here: this console runs read-only queries of the form ${SHAPE}.`,
+        ? `This console understands ${SELECT_FORM}.`
+        : `${verb} is not supported here: this console runs read-only queries of the form ${SELECT_FORM}.`,
     );
   }
   const [, cols = "*", tableName = "", whereCol, whereVal, orderCol, orderDir, limit] = m;
@@ -242,7 +242,11 @@ function attempt(run: (sql: string) => QueryResult, sql: string): Outcome {
   }
 }
 
-const isMac = (): boolean => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+const isNumber = <T,>(value: T): value is Extract<T, number> =>
+  Object.prototype.toString.call(value) === "[object Number]";
+
+const isMac = (): boolean =>
+  globalThis.navigator !== undefined && /Mac|iPhone|iPad/.test(globalThis.navigator.platform);
 
 /** Tables with their columns. Up and down move between the rows of the tree; right opens, left closes. */
 function TablesTree({
@@ -413,7 +417,7 @@ function ResultGrid({ outcome, busy }: { outcome: Outcome | null; busy: boolean 
                   >
                     {value === null ? (
                       <span className="text-fg-muted">NULL</span>
-                    ) : typeof value === "number" && result.columns[c]?.type === "REAL" ? (
+                    ) : isNumber(value) && result.columns[c]?.type === "REAL" ? (
                       value.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                     ) : (
                       String(value)

@@ -35,7 +35,10 @@ function block(source: string, open: number): string {
  * Descriptions for props whose meaning is the same everywhere, used when the source has no
  * JSDoc for them. A JSDoc comment on the member always wins.
  */
-export const standardDocs: Record<string, string> = {
+interface StandardDocs {
+  [prop: string]: string;
+}
+export const standardDocs: StandardDocs = {
   className: "Classes merged onto the root element, after ikada's own.",
   children: "Content rendered inside the component.",
   ref: "Ref to the underlying DOM element.",

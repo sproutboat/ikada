@@ -4,7 +4,10 @@
  * too thin to read in a list. The build fails when an item has no category.
  */
 
-export const CATEGORIES: Record<string, string[]> = {
+interface CategoryMap {
+  [item: string]: string[];
+}
+export const CATEGORIES: CategoryMap = {
   theme: ["theme"],
   all: ["bundle"],
   // Actions and forms
@@ -72,8 +75,15 @@ export const CATEGORIES: Record<string, string[]> = {
   tokens: ["utilities", "theme"],
 };
 
+interface ItemText {
+  title?: string;
+  description?: string;
+}
+interface TextMap {
+  [item: string]: ItemText;
+}
 /** Text that replaces the JSDoc-derived title or description. */
-export const TEXT: Record<string, { title?: string; description?: string }> = {
+export const TEXT: TextMap = {
   theme: {
     title: "ikada theme",
     description:
@@ -163,8 +173,11 @@ export const TEXT: Record<string, { title?: string; description?: string }> = {
   },
 };
 
+interface DocsMap {
+  [item: string]: string;
+}
 /** Setup that installing an item does not do by itself, shown by the CLI after it installs. */
-export const DOCS: Record<string, string> = {
+export const DOCS: DocsMap = {
   theme:
     'Light is the default; add class="dark" to <html> for dark (next-themes: attribute="class"). Load Figtree and JetBrains Mono if you want ikada\'s faces (otherwise the system faces are used). ikada never redefines Tailwind\'s text-* scale: its sizes are text-sb-*.',
   all: 'Components install to components/ikada/ and never overwrite your own button.tsx, input.tsx and the rest. Import them from "@/components/ikada/<name>". Add class="dark" to <html> for dark mode.',

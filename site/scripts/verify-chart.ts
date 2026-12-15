@@ -57,7 +57,7 @@ async function open(width: number, theme: "dark" | "light", o: OpenOpts = {}) {
     hasTouch: mobile,
     isMobile: mobile,
     reducedMotion: o.reduced ? "reduce" : "no-preference",
-    ...(o.video ? { recordVideo: { dir: o.video, size: { width, height } } } : {}),
+    recordVideo: o.video ? { dir: o.video, size: { width, height } } : undefined,
   });
   await ctx.addInitScript((t) => {
     localStorage.setItem("ikada-theme", t);
@@ -184,7 +184,7 @@ if (on("shots")) {
 // ------------------------------------------------------------------------------------------------ a11y
 if (on("a11y")) {
   const { ctx, p, errors } = await open(1440, "dark");
-  const info = (await p.evaluate(() => {
+  const info = await p.evaluate(() => {
     const ms = [...document.querySelectorAll<HTMLElement>(".sbc-m")];
     const visible = ms.filter((m) => !m.hidden);
     return {
@@ -195,7 +195,7 @@ if (on("a11y")) {
       stops: visible.filter((m) => m.tabIndex === 0).length,
       group: !!document.querySelector('[role="group"][aria-label]'),
     };
-  })) as Record<string, unknown>;
+  });
   log(`a11y markers ${JSON.stringify(info)}`);
   // tab until a marker is focused, then arrows and Enter
   let landed = "";
@@ -364,7 +364,7 @@ if (on("handoff")) {
     await nav;
     await p.waitForFunction(() => (window as any).__hero, null, { timeout: 15000 });
     await sleep(400);
-    const r = (await p.evaluate(async () => {
+    const r = await p.evaluate(async () => {
       const w = window as any;
       const ho = w.__chartHandoff;
       const first: string | undefined = w.__firstFrame;
@@ -393,7 +393,7 @@ if (on("handoff")) {
           if (d > 8) n++;
         }
       return { exact, have: true, max, over8: n, camFrom: ho.camera };
-    })) as Record<string, unknown>;
+    });
     log(`handoff ${label}: ${JSON.stringify(r)} · errors ${errors.length ? errors.join(" | ") : "none"}`);
     await ctx.close();
   }

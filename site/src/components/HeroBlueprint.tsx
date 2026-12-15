@@ -16,6 +16,11 @@ declare global {
   }
 }
 
+interface IdleScheduler {
+  requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+  cancelIdleCallback?: (handle: number) => void;
+}
+
 export default function HeroBlueprint({ version }: { version: string }) {
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number; copyBottom: number; navH: number } | null>(null);
@@ -108,13 +113,14 @@ export default function HeroBlueprint({ version }: { version: string }) {
   // the live components are a lazy chunk: fetch it in idle time once the sheet is up
   useEffect(() => {
     if (!open) return undefined;
-    const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: object) => number })
-      .requestIdleCallback;
-    const t = idle
-      ? idle(() => void import("../hero/blueprint/live"), { timeout: 3000 })
-      : window.setTimeout(() => void import("../hero/blueprint/live"), 1500);
-    return () =>
-      idle ? (window as unknown as { cancelIdleCallback: (n: number) => void }).cancelIdleCallback(t) : clearTimeout(t);
+    const scheduler = window as Window & IdleScheduler;
+    const idle = scheduler.requestIdleCallback;
+    if (idle) {
+      const t = idle(() => void import("../hero/blueprint/live"), { timeout: 3000 });
+      return () => scheduler.cancelIdleCallback?.(t);
+    }
+    const t = window.setTimeout(() => void import("../hero/blueprint/live"), 1500);
+    return () => clearTimeout(t);
   }, [open]);
 
   return (
