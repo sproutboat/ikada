@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./node_modules/outtrue/configs/recommended.json"],
   "categories": { "correctness": "error" },
   "options": { "reportUnusedDisableDirectives": "error" },
   "jsPlugins": [{ "name": "anti-slop", "specifier": "./tools/oxlint/anti-slop/index.ts" }],
@@ -26,6 +27,87 @@
     "anti-slop/no-unknown-type-aliases": "error",
     "anti-slop/no-unsafe-dictionary-type": "error",
     "anti-slop/no-widen-then-assert": "error",
-    "anti-slop/require-safety-comment-for-type-assertion": "error"
+    "anti-slop/require-safety-comment-for-type-assertion": "error",
+    "outtrue/no-important": [
+      "error",
+      {
+        "baseline": {
+          "src/components/toast.tsx": 1
+        }
+      }
+    ],
+    "outtrue/no-raw-values": [
+      "error",
+      {
+        "baseline": {
+          "blocks/d1-console/d1-console.tsx": 1,
+          "blocks/logs-panel/logs-panel.tsx": 2,
+          "blocks/project-tray/project-tray.tsx": 3,
+          "playground/app-pieces.tsx": 1,
+          "playground/app.tsx": 1,
+          "playground/dashboard.tsx": 8,
+          "site/src/components/MotionDemos.tsx": 1,
+          "src/components/banner.tsx": 1,
+          "src/components/input.tsx": 1,
+          "src/components/sensitive-input.tsx": 1,
+          "src/components/switch.tsx": 4,
+          "src/components/textarea.tsx": 1,
+          "src/components/toast.tsx": 4,
+          "src/lib/crossfade.tsx": 3
+        }
+      }
+    ],
+    "outtrue/no-template-classname": [
+      "error",
+      {
+        "baseline": {
+          "playground/app.tsx": 1,
+          "playground/dashboard.tsx": 1,
+          "playground/gallery.tsx": 2,
+          "site/src/components/Examples.tsx": 1,
+          "site/src/hero/blueprint/Sheet.tsx": 3
+        }
+      }
+    ],
+    "outtrue/prefer-shorthand": [
+      "error",
+      {
+        "baseline": {
+          "blocks/logs-panel/logs-panel.tsx": 1,
+          "playground/stress.tsx": 1
+        }
+      }
+    ],
+    "outtrue/smart-punctuation": [
+      "error",
+      {
+        "baseline": {
+          "blocks/settings-section/settings-section.tsx": 2,
+          "playground/app-pieces.tsx": 1,
+          "playground/dashboard.tsx": 1
+        }
+      }
+    ],
+    "outtrue/text-contrast": [
+      "warn",
+      {
+        "baseline": {
+          "site/src/examples/command-palette.tsx": 1
+        }
+      }
+    ],
+    "outtrue/text-wrap": [
+      "error",
+      {
+        "baseline": {
+          "site/src/components/BlockPreview.tsx": 1,
+          "site/src/components/Examples.tsx": 1,
+          "site/src/examples/dialog.tsx": 1,
+          "site/src/examples/kbd.tsx": 1,
+          "site/src/examples/link.tsx": 1,
+          "site/src/examples/popover.tsx": 1
+        }
+      }
+    ]
   }
 }

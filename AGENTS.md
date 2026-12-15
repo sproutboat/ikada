@@ -21,15 +21,22 @@ Pinned once here, so a bump is one decision (sproutboat/cloud#327). cli, cloud, 
 | Tool                      | Pin                                                                  |
 | ------------------------- | -------------------------------------------------------------------- |
 | oxlint, `@oxlint/plugins` | 1.97.0                                                               |
+| outtrue                   | 1.1.0 (MIT)                                                          |
 | TypeScript                | 7.0.2                                                                |
 | lefthook                  | 2.1.14 (pre-commit: oxfmt on staged files, then whole-tree `oxlint`) |
 | oxfmt                     | 0.66.0                                                               |
 
 `.oxlintrc.json` runs oxlint's default rules (the correctness category) as errors, with unused disable directives
-reported. No preset, no off-list, no baseline. A genuine false positive gets an inline
-`oxlint-disable-next-line <rule> -- <reason>`. Of the 15 anti-slop rules (`tools/oxlint/anti-slop`, see its
-`PROVENANCE.md`), only the six this tree passes are on; add a rule to the config when its findings are at zero.
-`fixtures/` (consumer apps) is not linted. Type-aware rules (`oxlint-tsgolint`) come later, one rule at a time.
+reported, plus the Outtrue `recommended` preset. Existing Outtrue findings are recorded as per-rule `baseline`
+counts in `.oxlintrc.json` (54 findings in 25 files across 7 rules at adoption: `no-raw-values` 32,
+`no-template-classname` 8, `text-wrap` 6, `smart-punctuation` 4, `prefer-shorthand` 2, `no-important` 1,
+`text-contrast` 1 warning); new findings fail, and a fixed finding requires lowering its baseline count. To list
+all Outtrue findings ignoring the baseline, run `OUTTRUE_BASELINE=off bunx oxlint -f json . | bunx outtrue-baseline`
+and update the counts in `.oxlintrc.json`. A genuine false positive gets an inline
+`oxlint-disable-next-line <rule> -- <reason>`. All 15 anti-slop rules (`tools/oxlint/anti-slop`, see its
+`PROVENANCE.md`) are on; add a rule to the config when its findings are at zero.
+`fixtures/` (consumer apps) is not linted; the `.astro` templates of the docs site are outside Oxlint, so Outtrue's
+ESLint Astro parser path is not wired. Type-aware rules (`oxlint-tsgolint`) come later, one rule at a time.
 
 ## Rules
 
