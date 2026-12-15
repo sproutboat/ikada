@@ -21,15 +21,21 @@ Pinned once here, so a bump is one decision (sproutboat/cloud#327). cli, cloud, 
 | Tool                      | Pin                                                                  |
 | ------------------------- | -------------------------------------------------------------------- |
 | oxlint, `@oxlint/plugins` | 1.97.0                                                               |
+| outtrue                   | 1.1.0 (MIT)                                                          |
 | TypeScript                | 7.0.2                                                                |
 | lefthook                  | 2.1.14 (pre-commit: oxfmt on staged files, then whole-tree `oxlint`) |
 | oxfmt                     | 0.66.0                                                               |
 
 `.oxlintrc.json` runs oxlint's default rules (the correctness category) as errors, with unused disable directives
-reported. No preset, no off-list, no baseline. A genuine false positive gets an inline
-`oxlint-disable-next-line <rule> -- <reason>`. Of the 15 anti-slop rules (`tools/oxlint/anti-slop`, see its
-`PROVENANCE.md`), only the six this tree passes are on; add a rule to the config when its findings are at zero.
-`fixtures/` (consumer apps) is not linted. Type-aware rules (`oxlint-tsgolint`) come later, one rule at a time.
+reported, plus the Outtrue `recommended` preset. `settings.outtrue.primitives` is `src/components` (the shadcn
+component folder relative to the nearest package.json: `src/components` at the root and `site/src/components` for the
+docs site package). The Outtrue baseline is empty: all 119 adoption findings in 38 files across 13 rules were fixed,
+and `.oxlintrc.json` has no `baseline` entries, so new findings fail. A genuine false positive gets an inline
+`oxlint-disable-next-line <rule> -- <reason>`. All 15 anti-slop rules (`tools/oxlint/anti-slop`, see its
+`PROVENANCE.md`) are on; add a rule to the config when its findings are at zero.
+`fixtures/` (consumer apps) is not linted. Oxlint checks Astro frontmatter/scripts but not `.astro` template markup,
+so Outtrue's ESLint Astro parser path is not wired. Type-aware rules (`oxlint-tsgolint`) come later, one rule at a
+time.
 
 ## Rules
 

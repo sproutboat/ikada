@@ -9,7 +9,7 @@ import { SegmentedControl } from "../../src/components/segmented-control";
 import { StatusDot } from "../../src/components/status-dot";
 import { StatusGlyph } from "../../src/components/status-glyph";
 import type { Status } from "../../src/components/status";
-import { cn, focusRing, focusRingInset, pressMotion } from "../../src/lib/cn";
+import { cn, focusRingInset } from "../../src/lib/cn";
 import { SearchIcon } from "../../src/lib/icons";
 import { formatNumber } from "../../src/lib/format";
 
@@ -149,22 +149,10 @@ function Chip({
   count?: number;
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-sb-sm pointer-coarse:h-11",
-        pressed
-          ? "bg-neutral-soft font-semibold text-fg"
-          : "text-fg-muted shadow-[inset_0_0_0_1px_var(--sb-hairline-strong)] hover:bg-hover hover:text-fg",
-        pressMotion,
-        focusRing,
-      )}
-    >
+    <Button type="button" variant="chip" size="chip" aria-pressed={pressed} onClick={onClick}>
       {children}
       {count !== undefined ? <span className="font-normal text-fg-muted tabular-nums">{count}</span> : null}
-    </button>
+    </Button>
   );
 }
 
@@ -321,7 +309,7 @@ export function LogsPanel({
               placeholder="Path, status or message"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="ps-9"
+              leadingIcon
             />
           </div>
           <SegmentedControl
@@ -360,17 +348,14 @@ export function LogsPanel({
         tabIndex={0}
         role="region"
         aria-label="Log lines"
-        className={cn(
-          "h-[26rem] overflow-y-auto border-t border-hairline font-mono text-[13px] leading-5",
-          focusRingInset,
-        )}
+        className={cn("h-104 overflow-y-auto border-t border-hairline font-mono text-sb-sm leading-5", focusRingInset)}
         onPointerEnter={(event) => event.pointerType === "mouse" && setHovering(true)}
         onPointerLeave={() => setHovering(false)}
       >
         <div
           aria-hidden="true"
           className={cn(
-            "sticky top-0 z-[1] hidden bg-surface px-4 py-2 font-sans text-sb-xs font-semibold text-fg-muted shadow-[inset_0_-1px_0_var(--sb-hairline)] @3xl:grid",
+            "sticky top-0 z-1 hidden bg-surface px-4 py-2 font-sans text-sb-xs font-semibold text-fg-muted shadow-[inset_0_-1px_0_var(--sb-hairline)] @3xl:grid",
             ROW,
           )}
         >

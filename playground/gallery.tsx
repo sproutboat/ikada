@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 import { chartColors } from "../src/charts/theme";
+import { cn } from "../src/lib/cn";
 import { Sparkline } from "../src/charts/sparkline";
 import { TimeseriesChart } from "../src/charts/timeseries-chart";
 import { Badge } from "../src/components/badge";
@@ -113,7 +114,7 @@ function Tokens() {
         {layers.map(([name, cls]) => (
           <div
             key={name}
-            className={`flex h-16 w-28 items-end rounded-xl p-2 text-xs font-medium ${cls} ring-1 ring-hairline`}
+            className={cn("flex h-16 w-28 items-end rounded-xl p-2 text-xs font-medium ring-1 ring-hairline", cls)}
           >
             {name}
           </div>
@@ -133,7 +134,16 @@ function Tokens() {
         {status.map((s) => (
           <span key={s} className="inline-flex items-center gap-2 text-sm">
             <span
-              className={`size-4 rounded-xs ${{ brand: "bg-brand-dot", warn: "bg-warn-dot", danger: "bg-danger-dot", info: "bg-info-dot", neutral: "bg-neutral-dot" }[s]}`}
+              className={cn(
+                "size-4 rounded-xs",
+                {
+                  brand: "bg-brand-dot",
+                  warn: "bg-warn-dot",
+                  danger: "bg-danger-dot",
+                  info: "bg-info-dot",
+                  neutral: "bg-neutral-dot",
+                }[s],
+              )}
             />
             {s}
           </span>
@@ -427,7 +437,7 @@ function OverlaySection() {
               <DropdownMenuCheckboxItem>Notify the team</DropdownMenuCheckboxItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem destructive>Delete deployment</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive">Delete deployment</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <DropdownMenu>
@@ -449,7 +459,7 @@ function OverlaySection() {
             <DropdownMenuItem>Rename</DropdownMenuItem>
             <DropdownMenuItem>Duplicate</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem destructive>Delete</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </Row>

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
 import { raftMarkerScale, raftScreenPx } from "../chart/cameras";
+import { cn } from "../../../../src/lib/cn";
 import { buildIso, makeIso, poly, R, type Kind, type PartGeo, type Seg, type V } from "./iso";
 import { META, type PartId } from "./meta";
 
@@ -123,7 +124,7 @@ const Ln = ({ d, k = "main", dl, i = 0 }: { d: string; k?: Kind; dl: number; i?:
   <path
     d={d}
     pathLength={1}
-    className={`ln ${k} draw`}
+    className={cn("ln draw", k)}
     style={sv({ "--dl": `${Math.round((dl + i * 14) * 0.82)}ms`, "--dr": `${(i % 6) * 26}ms` })}
   />
 );
@@ -154,7 +155,7 @@ const Tx = ({
     x={x}
     y={y}
     textAnchor={anchor}
-    className={`tx ${cls}`}
+    className={cn("tx", cls)}
     style={sv({ "--dl": `${Math.round(dl * 0.82)}ms` })}
     transform={rot ? `rotate(${rot} ${x} ${y})` : undefined}
   >
@@ -194,7 +195,7 @@ function Dim({
   const mx = (p[0] + q[0]) / 2 + nx * (flip ? 9 : -9);
   const my = (p[1] + q[1]) / 2 + ny * (flip ? 9 : -9);
   return (
-    <g className={`dim ${cls}`}>
+    <g className={cn("dim", cls)}>
       <Ln d={poly([p, q])} k="fine" dl={dl} />
       <path d={arrow(p, -1)} className="arr" style={sv({ "--dl": `${Math.round((dl + 300) * 0.82)}ms` })} />
       <path d={arrow(q, 1)} className="arr" style={sv({ "--dl": `${Math.round((dl + 300) * 0.82)}ms` })} />

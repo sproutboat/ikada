@@ -14,7 +14,9 @@ const iconSize = tv({
   defaultVariants: { size: "md" },
 });
 
-export interface IconButtonProps extends Omit<ButtonProps, "children" | "aria-label"> {
+export interface IconButtonProps extends Omit<ButtonProps, "children" | "aria-label" | "size"> {
+  /** Icon button box size. */
+  size?: "sm" | "md" | "lg";
   /** Required. Becomes the accessible name and the tooltip text. */
   label: string;
   /** The icon. The accessible name comes from `label`. */

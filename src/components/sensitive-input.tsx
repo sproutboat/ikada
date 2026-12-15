@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { cn } from "../lib/cn";
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon } from "../lib/icons";
 import { IconButton } from "./icon-button";
 import { InlineConfirm } from "./inline-confirm";
@@ -56,7 +55,8 @@ export function SensitiveInput({
       <Input
         {...props}
         type={revealed ? "text" : "password"}
-        className={cn(copyable ? "pe-[4.5rem] pointer-coarse:pe-24" : "pe-10 pointer-coarse:pe-14", className)}
+        endPadding={copyable ? "actions" : "action"}
+        className={className}
       />
       <span className="absolute inset-y-0 end-1 flex items-center gap-0.5">
         <IconButton
@@ -64,19 +64,14 @@ export function SensitiveInput({
           size="sm"
           aria-pressed={revealed}
           onClick={() => setRevealed((open) => !open)}
-          className="rounded-xs text-fg-muted hover:text-fg"
+          radius="xs"
         >
           {revealed ? <EyeOffIcon /> : <EyeIcon />}
         </IconButton>
         {copyable ? (
           <InlineConfirm message="Copied" announce="Copied to clipboard" className="shrink-0">
             {({ confirm, active }) => (
-              <IconButton
-                label={active ? "Copied" : copyLabel}
-                size="sm"
-                onClick={() => copy(confirm)}
-                className="rounded-xs text-fg-muted hover:text-fg"
-              >
+              <IconButton label={active ? "Copied" : copyLabel} size="sm" onClick={() => copy(confirm)} radius="xs">
                 {active ? <CheckIcon className="text-brand-fg" /> : <CopyIcon />}
               </IconButton>
             )}

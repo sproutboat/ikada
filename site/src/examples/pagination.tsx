@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pagination } from "../../../src/components/pagination";
 import type { Example, Playground, Preview } from "./types";
 
-function Pages({ pageCount, ...props }: { pageCount: number; compact?: boolean; siblings?: number }) {
+function Pages({ pageCount, ...props }: { pageCount: number; size?: "default" | "compact"; siblings?: number }) {
   const [page, setPage] = useState(1);
   return <Pagination page={page} pageCount={pageCount} onPageChange={setPage} {...props} />;
 }
@@ -19,10 +19,10 @@ export const examples: Example[] = [
   {
     title: "Compact",
     description: 'Previous, next and "Page 1 of 12". Use it on narrow screens.',
-    render: () => <Pages pageCount={12} compact />,
+    render: () => <Pages pageCount={12} size="compact" />,
     code: `const [page, setPage] = useState(1);
 
-<Pagination compact page={page} pageCount={12} onPageChange={setPage} />`,
+<Pagination size="compact" page={page} pageCount={12} onPageChange={setPage} />`,
   },
   {
     title: "Siblings",
@@ -40,7 +40,7 @@ export const playground: Playground = {
   controls: [
     { prop: "pageCount", kind: "number", min: 1, max: 40, step: 1 },
     { prop: "siblings", kind: "number", min: 0, max: 3, step: 1, default: 1 },
-    { prop: "compact", kind: "boolean", default: false },
+    { prop: "size", kind: "select", options: ["default", "compact"], default: "default" },
   ],
   initial: { pageCount: 12 },
   fixed: { page: "{page}", onPageChange: "{setPage}" },
@@ -49,7 +49,7 @@ export const playground: Playground = {
       key={`${v.pageCount}`}
       pageCount={Number(v.pageCount)}
       siblings={Number(v.siblings)}
-      compact={Boolean(v.compact)}
+      size={v.size === "compact" ? "compact" : "default"}
     />
   ),
 };
@@ -57,6 +57,6 @@ export const playground: Playground = {
 /** The compact render on the overview's component tile. */
 function PagesPreview() {
   const [page, setPage] = useState(3);
-  return <Pagination compact page={page} pageCount={12} onPageChange={setPage} />;
+  return <Pagination size="compact" page={page} pageCount={12} onPageChange={setPage} />;
 }
 export const preview: Preview = () => <PagesPreview />;

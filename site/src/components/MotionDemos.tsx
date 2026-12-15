@@ -22,7 +22,7 @@ function Cell({
   children: ReactNode;
 }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-[14px] bg-surface shadow-card">
+    <li className="flex flex-col overflow-hidden rounded-2xl bg-surface shadow-card">
       <div className="m-2 grid min-h-36 place-items-center rounded-lg bg-well p-6 shadow-tray">{children}</div>
       <div className="flex flex-col gap-1.5 px-4 pt-2 pb-4">
         <span className="font-mono text-xs text-fg-muted">{n}</span>

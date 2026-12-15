@@ -1,8 +1,8 @@
 ---
 import "../styles/home.css";
 import { buttonStyles } from "../../../src/components/button";
-import HomeShowcase from "../components/HomeShowcase";
-import type { Tile } from "../components/HomeShowcase";
+import Showcase from "../components/Showcase";
+import type { Tile } from "../components/Showcase";
 import Install from "../components/docs/Install.astro";
 import { Icon } from "../components/icons";
 import Shell from "../layouts/Shell.astro";
@@ -64,7 +64,7 @@ const tiles: Tile[] = [
         </div>
         <a class="more" href={href("/docs#components")}>All {components.length} components <Icon name="arrow" /></a>
       </div>
-      <HomeShowcase client:visible tiles={tiles} />
+      <Showcase client:visible tiles={tiles} />
     </section>
 
     <section class="sec" aria-labelledby="blocks">

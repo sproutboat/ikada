@@ -10,7 +10,7 @@ import { Input } from "../../src/components/input";
 import { Select } from "../../src/components/select";
 import { StatusGlyph } from "../../src/components/status-glyph";
 import { Textarea } from "../../src/components/textarea";
-import { cn, focusRing } from "../../src/lib/cn";
+import { cn } from "../../src/lib/cn";
 import { GitHubIcon, MailIcon } from "../../src/lib/icons";
 
 export type SignInMode = "sign-in" | "waitlist";
@@ -79,13 +79,9 @@ const sampleBrand = (
 /** An inline text button that switches modes, styled as a link. */
 function SwitchLink({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn("rounded-sm font-semibold text-fg underline underline-offset-2 hover:text-brand-fg", focusRing)}
-    >
+    <Button type="button" variant="link" size="none" radius="sm" onClick={onClick}>
       {children}
-    </button>
+    </Button>
   );
 }
 

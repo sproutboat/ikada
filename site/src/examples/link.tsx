@@ -6,7 +6,7 @@ export const examples: Example[] = [
   {
     title: "Inline",
     render: () => (
-      <p className="text-sb-base">
+      <p className="text-pretty text-sb-base">
         Read the <Link href={demo.installation}>deploy guide</Link> before moving robin to eu-west.
       </p>
     ),

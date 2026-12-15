@@ -15,6 +15,8 @@ export interface CopyIdProps extends Omit<ComponentProps<"span">, "children"> {
   label?: string;
   /** Called after a successful copy. */
   onCopied?: (value: string) => void;
+  /** Emphasises the value with a semibold weight. */
+  strong?: boolean;
 }
 
 /** Both icons stay mounted; the idle one scales to 0.25, blurs and fades. Reduced motion keeps the fade. */
@@ -22,7 +24,16 @@ const swap = (on: boolean): string =>
   on ? "scale-100 opacity-100 blur-none" : "scale-(--sb-scale-icon) opacity-0 blur-xs motion-reduce:blur-none";
 
 /** An ID or token in a mono well with a copy button; "Copied" confirms in place, never as a toast. */
-export function CopyId({ value, display, label = "Copy ID", onCopied, className, ref, ...props }: CopyIdProps) {
+export function CopyId({
+  value,
+  display,
+  label = "Copy ID",
+  onCopied,
+  strong = false,
+  className,
+  ref,
+  ...props
+}: CopyIdProps) {
   async function copy(confirm: () => void) {
     try {
       await navigator.clipboard.writeText(value);
@@ -43,7 +54,10 @@ export function CopyId({ value, display, label = "Copy ID", onCopied, className,
       )}
       {...props}
     >
-      <code className="min-w-0 truncate font-mono text-sb-sm font-medium text-fg" title={value}>
+      <code
+        className={cn("min-w-0 truncate font-mono text-sb-sm text-fg", strong ? "font-semibold" : "font-medium")}
+        title={value}
+      >
         {display ?? value}
       </code>
       <InlineConfirm message="Copied" announce="Copied to clipboard" className="shrink-0">
@@ -52,7 +66,8 @@ export function CopyId({ value, display, label = "Copy ID", onCopied, className,
             label={active ? "Copied" : label}
             size="sm"
             onClick={() => copy(confirm)}
-            className="size-6 shrink-0 rounded-xs text-fg-muted hover:text-fg"
+            radius="xs"
+            className="size-6 shrink-0"
           >
             <span className="inline-grid size-4 *:col-start-1 *:row-start-1 *:transition-[opacity,scale,filter] *:duration-300 *:ease-out">
               <CopyIcon className={swap(!active)} />

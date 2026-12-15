@@ -123,7 +123,7 @@ export const preview: Preview = () => (
     <Button size="sm">Rollout</Button>
     <div className="w-52 rounded-xl bg-raised p-3 text-sb-sm shadow-float">
       <p className="font-semibold">Rollout</p>
-      <p className="text-fg-muted">Send 10% of traffic first.</p>
+      <p className="text-pretty text-fg-muted">Send 10% of traffic first.</p>
     </div>
   </div>
 );

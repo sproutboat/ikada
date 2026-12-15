@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Sparkline } from "../src/charts/sparkline";
+import { cn } from "../src/lib/cn";
 import { Badge } from "../src/components/badge";
 import { Banner } from "../src/components/banner";
 import { Breadcrumbs } from "../src/components/breadcrumbs";
@@ -87,7 +88,7 @@ function Frame({ children, className }: { children: (narrow: boolean) => ReactNo
   return (
     <div
       ref={setNode}
-      className={`relative isolate flex min-w-0 overflow-hidden rounded-xl bg-canvas shadow-card ${className ?? ""}`}
+      className={cn("relative isolate flex min-w-0 overflow-hidden rounded-xl bg-canvas shadow-card", className)}
     >
       <PortalContainer value={node}>{children(narrow)}</PortalContainer>
     </div>
@@ -148,12 +149,12 @@ function SidebarDemo() {
   return (
     <div className="flex flex-wrap items-start gap-5">
       <Row label="Expanded column, current item raised">
-        <Frame className="h-[38rem] w-60 max-w-full">
+        <Frame className="h-152 w-60 max-w-full">
           {() => <AppSidebar collapsed={false} open={false} onOpenChange={() => {}} mode="static" />}
         </Frame>
       </Row>
       <Row label="Collapsible rail: labels become tooltips; use the toggle">
-        <Frame className="h-[38rem] w-[22rem] max-w-full">
+        <Frame className="h-152 w-88 max-w-full">
           {() => (
             <>
               <AppSidebar collapsed={collapsed} open={false} onOpenChange={() => {}} mode="static" />
@@ -165,7 +166,7 @@ function SidebarDemo() {
         </Frame>
       </Row>
       <Row label="Mobile drawer: modal, focus trapped, Escape or scrim closes, focus returns to the button">
-        <Frame className="h-[38rem] w-[22rem] max-w-full">
+        <Frame className="h-152 w-88 max-w-full">
           {() => (
             <>
               <div className="flex h-12 w-full items-center gap-2 px-2 shadow-[inset_0_-1px_0_var(--sb-hairline)]">
@@ -374,9 +375,9 @@ function DeploymentsTable({
   return (
     <Table label={label} stickyHeader={stickyHeader} maxHeight={maxHeight}>
       <TableHeader>
-        <TableRow className="hover:bg-transparent">
+        <TableRow hover={false}>
           {selection ? (
-            <TableHead className="w-10 pe-0">
+            <TableHead className="w-10" flushEnd>
               <span className="sr-only">Select</span>
             </TableHead>
           ) : null}
@@ -404,7 +405,7 @@ function DeploymentsTable({
         {rows.map((d) => (
           <TableRow key={d.id} selected={selection?.has(d.id)}>
             {selection ? (
-              <TableCell className="w-10 pe-0">
+              <TableCell className="w-10" flushEnd>
                 <Checkbox
                   aria-label={`Select v${d.version}`}
                   checked={selection.has(d.id)}
@@ -427,10 +428,10 @@ function DeploymentsTable({
                 <StatusDot tone={d.status} live={d.live} label={d.statusLabel} />
               </div>
             </TableCell>
-            <TableCell hideBelow="3xl" className="whitespace-nowrap text-fg-muted">
+            <TableCell hideBelow="3xl" tone="muted" className="whitespace-nowrap">
               {d.author}
             </TableCell>
-            <TableCell hideBelow="md" className="whitespace-nowrap tabular-nums text-fg-muted">
+            <TableCell hideBelow="md" tabular tone="muted" className="whitespace-nowrap">
               {d.ageLabel}
             </TableCell>
           </TableRow>
@@ -477,12 +478,12 @@ function TableSection() {
           />
         </div>
       </Row>
-      <Row label="Responsive columns: Age hides below 28rem, Author below 48rem, measured on the table's own width">
+      <Row label="Responsive columns: Age hides below 28rem, Author below 48rem, measured on the table’s own width">
         <div className="flex w-full flex-wrap items-start gap-4">
-          <div className="w-[22rem] max-w-full">
+          <div className="w-88 max-w-full">
             <DeploymentsTable label="Deployments, narrow container" rows={deployments.slice(0, 3)} />
           </div>
-          <div className="w-[40rem] max-w-full">
+          <div className="w-160 max-w-full">
             <DeploymentsTable label="Deployments, medium container" rows={deployments.slice(0, 3)} />
           </div>
         </div>
@@ -501,7 +502,7 @@ function TableSection() {
         <div className="grid w-full items-start gap-4 lg:grid-cols-3">
           <Table label="Domains, empty" className="min-w-0">
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow hover={false}>
                 <TableHead>Hostname</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
@@ -519,7 +520,7 @@ function TableSection() {
           </Table>
           <Table label="Domains, loading" aria-busy="true" className="min-w-0">
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow hover={false}>
                 <TableHead>Hostname</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
@@ -530,7 +531,7 @@ function TableSection() {
           </Table>
           <Table label="Domains, error" className="min-w-0">
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow hover={false}>
                 <TableHead>Hostname</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
@@ -662,7 +663,7 @@ function PaletteDemo() {
   const [picked, setPicked] = useState<string>();
   useCommandPaletteShortcut(() => setOpen((v) => !v));
   return (
-    <Frame className="h-[34rem] w-full">
+    <Frame className="h-136 w-full">
       {() => (
         <div className="flex w-full flex-col items-start gap-3 p-4">
           <Button onClick={() => setOpen(true)} aria-keyshortcuts="Control+K Meta+K">

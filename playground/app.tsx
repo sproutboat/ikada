@@ -4,6 +4,7 @@ import { Button } from "../src/components/button";
 import { Switch } from "../src/components/switch";
 import { ToastProvider, toast } from "../src/components/toast";
 import { TooltipProvider } from "../src/components/tooltip";
+import { cn } from "../src/lib/cn";
 import { PortalContainer } from "../src/lib/portal";
 import { Gallery, openState } from "./gallery";
 import { setReduced, setSpeed } from "./motion";
@@ -24,7 +25,7 @@ function ThemePanel({ theme, children }: { theme: Theme; children: ReactNode }) 
       ref={setScope}
       data-theme={theme}
       data-panel={theme}
-      className={`${theme === "dark" ? "dark " : ""}relative min-w-0 rounded-2xl bg-canvas p-4 text-fg sm:p-6`}
+      className={cn("relative min-w-0 rounded-2xl bg-canvas p-4 text-fg sm:p-6", theme === "dark" && "dark")}
     >
       <h2 className="mb-5 text-lg font-bold capitalize">{theme} theme</h2>
       <PortalContainer value={scope}>{children}</PortalContainer>
@@ -89,9 +90,8 @@ export function App() {
                     setView(v);
                     if (v !== "both") pickTheme(v);
                   }}
-                  className="capitalize"
                 >
-                  {v}
+                  {v.charAt(0).toUpperCase() + v.slice(1)}
                 </Button>
               ))}
               <Button
@@ -105,14 +105,14 @@ export function App() {
               <Button size="sm" variant="ghost" onClick={() => setSlow(slow === 1 ? 4 : 1)} aria-pressed={slow !== 1}>
                 {slow === 1 ? "Slow motion: off" : `Slow motion: ${slow}x`}
               </Button>
-              <Switch label="Reduced motion" checked={reduced} onCheckedChange={setReducedState} className="text-sm" />
+              <Switch label="Reduced motion" checked={reduced} onCheckedChange={setReducedState} />
               <Button size="sm" variant="ghost" onClick={() => toast.close()}>
                 Clear toasts
               </Button>
             </div>
           </header>
 
-          <main className="mx-auto flex w-full max-w-[1800px] flex-col gap-6 px-3 py-6 sm:px-6">
+          <main className="mx-auto flex w-full max-w-450 flex-col gap-6 px-3 py-6 sm:px-6">
             <p className="max-w-prose text-fg-muted">
               Every component in every state, in both themes. Add <code className="font-mono text-sm">?view=light</code>{" "}
               or <code className="font-mono text-sm">?view=dark</code> for one theme, and{" "}

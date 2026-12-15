@@ -23,7 +23,7 @@ export function NoProjectsYet({ onCreate = () => {} }: { onCreate?: () => void }
             New project
           </Button>
         }
-        className="py-12"
+        padding="roomy"
       />
     </div>
   );
@@ -49,7 +49,7 @@ export function NoResults({ rows = SAMPLE_ROWS, initialQuery = "reed" }: { rows?
           placeholder="Search sprouts"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="ps-9"
+          leadingIcon
         />
       </div>
       {shown.length ? (
@@ -88,8 +88,8 @@ export function NothingDeployed({ command = "npx sproutboat deploy" }: { command
         icon={<RocketIcon />}
         title="Nothing deployed yet"
         description="From the folder with your code, deploy once and this sprout goes live with its own URL."
-        action={<CodeBlock label="Deploy command" code={command} className="w-64 max-w-full text-start" />}
-        className="py-12"
+        action={<CodeBlock label="Deploy command" code={command} className="w-64 max-w-full" />}
+        padding="roomy"
       />
     </div>
   );
@@ -132,7 +132,7 @@ export function LoadFailed({
             Try again
           </Button>
         }
-        className="py-12"
+        padding="roomy"
       />
     </div>
   );

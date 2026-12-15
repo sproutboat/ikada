@@ -74,7 +74,7 @@ export const examples: Example[] = [
           <DropdownMenuItem>Redeploy</DropdownMenuItem>
           <DropdownMenuItem>Roll back</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem destructive>Delete sprout</DropdownMenuItem>
+          <DropdownMenuItem variant="destructive">Delete sprout</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ),
@@ -84,7 +84,7 @@ export const examples: Example[] = [
     <DropdownMenuItem>Redeploy</DropdownMenuItem>
     <DropdownMenuItem>Roll back</DropdownMenuItem>
     <DropdownMenuSeparator />
-    <DropdownMenuItem destructive>Delete sprout</DropdownMenuItem>
+    <DropdownMenuItem variant="destructive">Delete sprout</DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>`,
   },
@@ -124,10 +124,10 @@ export const playground: Playground = {
   controls: [
     { prop: "side", kind: "select", options: sides, default: "bottom" },
     { prop: "align", kind: "select", options: aligns, default: "end" },
-    { prop: "destructive", kind: "boolean", default: false },
+    { prop: "variant", kind: "select", options: ["default", "destructive"], default: "default" },
     { prop: "disabled", kind: "boolean", default: false },
   ],
-  initial: { destructive: true },
+  initial: { variant: "destructive" },
   // SAFETY: the side and align selects offer members of `sides` and `aligns`.
   render: (v) => (
     <DropdownMenu>
@@ -136,7 +136,7 @@ export const playground: Playground = {
         <DropdownMenuItem>Rename</DropdownMenuItem>
         <DropdownMenuItem disabled={Boolean(v.disabled)}>Duplicate</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem destructive={Boolean(v.destructive)}>Delete</DropdownMenuItem>
+        <DropdownMenuItem variant={v.variant === "destructive" ? "destructive" : "default"}>Delete</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   ),
@@ -151,7 +151,7 @@ export const playground: Playground = {
     <DropdownMenuItem>Rename</DropdownMenuItem>
     <DropdownMenuItem${v.disabled ? " disabled" : ""}>Duplicate</DropdownMenuItem>
     <DropdownMenuSeparator />
-    <DropdownMenuItem${v.destructive ? " destructive" : ""}>Delete</DropdownMenuItem>
+    <DropdownMenuItem${v.variant === "destructive" ? ' variant="destructive"' : ""}>Delete</DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>`;
   },
