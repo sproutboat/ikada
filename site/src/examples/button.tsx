@@ -77,6 +77,7 @@ export const playground: Playground = {
     { prop: "children", kind: "text", default: "" },
   ],
   initial: { variant: "primary", children: "Plant sprout" },
+  // SAFETY: the variant select offers members of `variants`; the size select offers sm, md, lg.
   render: (v) => (
     <Button
       variant={v.variant as (typeof variants)[number]}

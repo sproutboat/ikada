@@ -9,6 +9,7 @@ const read = (p: string): string => readFileSync(join(root, p), "utf8");
 
 describe("package", () => {
   test("exports are generated from src/components, types first", () => {
+    // SAFETY: exportsMap() builds the same exports object shape the package script writes to pkg.exports.
     expect(pkg.exports).toEqual(exportsMap() as typeof pkg.exports);
     for (const [key, value] of Object.entries(pkg.exports)) {
       if (key === "./theme.css" || key === "./package.json") continue;

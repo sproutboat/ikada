@@ -13,6 +13,7 @@ const mergeSegs = (segs: Seg[]): Seg[] => {
   for (const s of segs) by.set(s.k, (by.get(s.k) ?? "") + s.d);
   return [...by].map(([k, d]) => ({ k, d }));
 };
+// SAFETY: the keys are CSS custom properties (--*), which React writes to style though CSSProperties omits them.
 const sv = (o: Record<`--${string}`, string | number>): CSSProperties => o as CSSProperties;
 
 // ------------------------------------------------------------------ layout
@@ -414,6 +415,7 @@ export function Sheet({
     setActive(null);
     setPinned(false);
   };
+  // SAFETY: pointer targets are Elements or null; data-pid is only written from META keys, which are PartIds.
   const pidOf = (t: EventTarget | null): PartId | null =>
     ((t as Element | null)?.closest?.("[data-pid]")?.getAttribute("data-pid") as PartId | null) ?? null;
 
@@ -451,6 +453,7 @@ export function Sheet({
     const st = rootRef.current?.closest(".bp");
     if (!st) return undefined;
     const down = (e: Event): void => {
+      // SAFETY: pointerdown targets inside the blueprint are DOM elements, which all have closest().
       const t = e.target as HTMLElement;
       if (t.closest(".callout, .part, .lab")) return;
       close();
@@ -464,6 +467,7 @@ export function Sheet({
       supp.current = { x: pt.current.x, y: pt.current.y };
       close();
       if (inside && id)
+        // SAFETY: .lab labels are SVG <g> elements inside the blueprint, so querySelector returns an SVGElement.
         requestAnimationFrame(() =>
           (rootRef.current?.querySelector(`.lab[data-id="${id}"]`) as SVGElement | null)?.focus(),
         );
@@ -787,6 +791,7 @@ export function Sheet({
                 data-pid={lb.id}
                 onFocus={() => hover(lb.id)}
                 onBlur={(e) => {
+                  // SAFETY: a blur's relatedTarget is the newly focused element or null.
                   if (!(e.relatedTarget as Element | null)?.closest?.(".callout, .lab")) graceClose();
                 }}
                 onClick={(e) => {

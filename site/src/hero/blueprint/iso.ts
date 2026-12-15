@@ -161,6 +161,7 @@ function log(I: Iso, y: number): PartGeo {
 function board(I: Iso, x: number, z0: number): BoardGeo {
   const b = box(I, x - R.boardW / 2, x + R.boardW / 2, -R.boardL / 2, R.boardL / 2, z0, z0 + R.boardT);
   const { P } = I;
+  // SAFETY: "main" is a Kind member; the cast only widens the literal in the Seg[] map.
   const segs: Seg[] = b.faces.map((d) => ({ d, k: "main" as Kind }));
   // grain on the top face
   for (const u of [-0.25, 0.1, 0.35])
@@ -233,6 +234,7 @@ export function buildIso(I: Iso): IsoParts {
   const plate = box(I, cx - 14, cx + 14, cy - 7, cy + 7, cz, cz + 4);
   const stem = box(I, cx - 4, cx + 4, cy - 4, cy + 4, cz + 4, cz + 12);
   const horn = box(I, cx - 20, cx + 20, cy - 4, cy + 4, cz + 12, cz + 18);
+  // SAFETY: "main" is a Kind member; the cast only widens the literal in the Seg[] map.
   const cleat: PartGeo = {
     fills: [plate.sil, stem.sil, horn.sil],
     segs: [...plate.faces, ...stem.faces, ...horn.faces].map((d) => ({ d, k: "main" as Kind })),
@@ -244,6 +246,7 @@ export function buildIso(I: Iso): IsoParts {
   const by = -168;
   const br = 16;
   const bc = P(0, by, bz);
+  // SAFETY: the array holds exactly the two computed screen coordinates, the V tuple.
   const circ = (r: number, n = 36): V[] =>
     Array.from(
       { length: n + 1 },
@@ -303,6 +306,7 @@ export function buildIso(I: Iso): IsoParts {
     ...[-R.lashX, R.lashX].flatMap((x) =>
       [-R.logY, R.logY].map((y) => ({
         d: poly([P(x, y, R.zLash + R.logZ + R.logR + 3), P(x, y, 2 * R.logZ - 6)]),
+        // SAFETY: "dash" is a Kind member; the cast only widens the literal.
         k: "dash" as Kind,
       })),
     ),

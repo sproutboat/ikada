@@ -102,6 +102,7 @@ export const playground: Playground = {
     { prop: "noData", kind: "boolean", default: false },
   ],
   initial: { label: "Requests", value: "1.28M", delta: "up" },
+  // SAFETY: delta is checked against none first, leaving up or down; the sentiment select offers `sentiments` members.
   render: (v) => (
     <MetricTile
       label={String(v.label)}

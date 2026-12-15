@@ -270,6 +270,7 @@ export function TimeseriesChart({
         },
         offset: 12,
         content: (points: readonly { datum: unknown }[]) => {
+          // SAFETY: the chart's marks are built from `rows: Row[]`, so every tooltip datum is a Row.
           const hovered = (points[0]!.datum as Row).time;
           const rows = series.flatMap((s) => {
             const p = s.data.find((d) => d.time === hovered);

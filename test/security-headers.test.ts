@@ -12,6 +12,7 @@ import {
 
 // the sprout is plain JS with no types; a variable specifier keeps tsc from asking for a declaration file
 const sproutPath = "../site/src/sprout.js";
+// SAFETY: sprout.js is the site's untyped worker module; its default export is the fetch handler the tests call.
 const sprout = (await import(sproutPath)).default as {
   fetch(request: Request, env: { ASSETS: { fetch(request: Request): Response } }): Response;
 };

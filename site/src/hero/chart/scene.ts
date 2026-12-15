@@ -2186,6 +2186,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     markersDirty = false;
   }
   function shipOfEl(el: Element | null): Ship | null {
+    // SAFETY: buildMarkers creates every .sbc-m marker as a button or anchor, both HTML elements.
     const b = el?.closest?.(".sbc-m") as HTMLElement | null;
     if (!b) return null;
     return markerEls.find((q) => q.el === b)?.ship ?? null;
@@ -2207,6 +2208,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
   const rectOf = (): DOMRect => canvas.getBoundingClientRect();
   function onDown(e: PointerEvent): void {
     if (e.button > 0) return;
+    // SAFETY: a DOM pointerdown's target is the element that was pressed, or null.
     const target = e.target as Element | null;
     const marker = target?.closest?.(".sbc-m");
     if (!marker && target?.closest?.(ignore)) return;
@@ -2286,7 +2288,9 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
   }
   function onKeyClick(e: Event): void {
     // keyboard activation (Enter, Space) arrives as a click with no pointer; pointer clicks were handled on pointerup
+    // SAFETY: the click listener receives MouseEvents, whose detail is 0 for keyboard activation.
     const ce = e as MouseEvent;
+    // SAFETY: a DOM click's target is the clicked element, or null.
     const marker = (e.target as Element | null)?.closest?.(".sbc-m");
     if (!marker || ce.detail !== 0) return;
     noteInput();
@@ -2296,6 +2300,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     kick();
   }
   function onKeyDown(e: KeyboardEvent): void {
+    // SAFETY: this listener is on the marker layer, whose focusable children are button or anchor markers.
     const t = e.target as HTMLElement | null;
     const idx = markerEls.findIndex((q) => q.el === t);
     if (idx < 0) return;
@@ -2313,7 +2318,9 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     markerEls[next]!.el.focus();
   }
   function onOver(e: Event): void {
+    // SAFETY: pointerover delivers a PointerEvent, which carries pointerType.
     if ((e as PointerEvent).pointerType === "touch") return;
+    // SAFETY: a DOM pointerover's target is the entered element, or null.
     const el = e.target as Element | null;
     const s = shipOfEl(el);
     if (s) {
@@ -2328,13 +2335,16 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     }
   }
   function onOut(e: Event): void {
+    // SAFETY: pointerout delivers a PointerEvent, which carries pointerType.
     if ((e as PointerEvent).pointerType === "touch") return;
+    // SAFETY: a DOM pointerout's target is the left element, or null.
     const el = e.target as Element | null;
     if (shipOfEl(el)) hover = null;
     else if (el?.closest?.(".sbc-m") === raftEl) hoverRaft = false;
     kick();
   }
   function onFocusIn(e: FocusEvent): void {
+    // SAFETY: focusin fires on the focused marker element (a button or anchor, both HTML elements).
     const el = e.target as HTMLElement | null;
     if (!el?.matches?.(":focus-visible")) return;
     const s = shipOfEl(el);
@@ -2549,6 +2559,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
   host.addEventListener(
     "contextmenu",
     (e) => {
+      // SAFETY: a DOM contextmenu event's target is the element under the pointer, or null.
       const t = e.target as Element | null;
       if (pdown || !t?.closest?.(ignore)) e.preventDefault();
     },

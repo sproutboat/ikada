@@ -86,6 +86,7 @@ export function bootHero(): void {
 
   /** the chart is up (or will not be): the blueprint sheet may open */
   const ready = (): void => {
+    // SAFETY: __heroReady is the page-local flag declared on Window in HeroBlueprint.tsx and read by its mount effect.
     (window as Window & { __heroReady?: boolean }).__heroReady = true;
     window.dispatchEvent(new Event("hero:ready"));
   };
@@ -99,6 +100,7 @@ export function bootHero(): void {
     }, ms);
   };
   addEventListener("hero:sheet", (e) => {
+    // SAFETY: only HeroBlueprint dispatches hero:sheet, with a boolean CustomEvent detail.
     sheetOpen = !!(e as CustomEvent<boolean>).detail;
     if (sheetOpen) parkChart(2800);
     else handle?.resume();
@@ -123,6 +125,7 @@ export function bootHero(): void {
         // the canvas replaces the poster once it has drawn; after an exact hand-off it is the same picture
         onFirstFrame: () => {
           if (q.get("chart") === "debug")
+            // SAFETY: __firstFrame is a debug-only custom window property read from the console.
             (window as Window & { __firstFrame?: string }).__firstFrame = canvas!.toDataURL("image/png");
           requestAnimationFrame(() => canvas!.classList.add("on"));
         },
@@ -134,6 +137,7 @@ export function bootHero(): void {
       return;
     }
     shell!.dataset.backend = handle.backend;
+    // SAFETY: __hero is a debug-only custom window property holding the chart Handle this boot created.
     (window as Window & { __hero?: Handle }).__hero = handle;
     if (handle.backend !== "canvas") {
       ready();
@@ -158,6 +162,7 @@ export function bootHero(): void {
   // a click on a link to the other page starts the camera toward its preset now; the glide runs while it loads
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // SAFETY: click targets are Elements or null, and closest("a[href]") only matches anchor elements.
     const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
     if (!a || (a.target && a.target !== "_self")) return;
     const cam = cameraFor(a.href);
@@ -172,10 +177,12 @@ export function bootHero(): void {
     if (handle) saveHandoff(handle, canvas, theme());
     else if (handoff) sessionStorage.setItem("chart:handoff", JSON.stringify({ ...handoff, at: Date.now() }));
   };
+  // SAFETY: pageswap fires a PageSwapEvent (activation may be absent, so it is optional-chained).
   addEventListener("pageswap", (e) => save((e as PageSwapEvent).activation?.entry?.url ?? null));
   addEventListener("pagehide", () => {
     if (performance.now() - savedAt > 1000) save();
   });
+  // SAFETY: pageshow fires a PageTransitionEvent, whose persisted flag marks a bfcache restore.
   addEventListener("pageshow", (e) => {
     if ((e as PageTransitionEvent).persisted) {
       handle?.resume();

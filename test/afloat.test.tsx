@@ -132,6 +132,7 @@ describe("Checkbox", () => {
     expect(fresh.getAttribute("aria-checked")).toBe("true");
     expect(fresh.hasAttribute("data-sb-bob")).toBe(true);
     // The animation ending clears it so the next fill bobs again.
+    // SAFETY: the next line defines animationName on this synthetic event; the cast only names it for reading.
     const end = new Event("animationend", { bubbles: true }) as Event & { animationName: string };
     Object.defineProperty(end, "animationName", { value: "sb-bob" });
     act(() => {
@@ -163,6 +164,7 @@ describe("Switch", () => {
     render(<Switch label="Auto-promote" />);
     const root = screen.getByRole("switch", { name: "Auto-promote" });
     expect(root.className).toContain("[&:active:not([data-disabled])]:[--sb-squish:1]");
+    // SAFETY: Switch renders its thumb as the first child, a plain HTML element the className check below reads.
     const thumb = root.firstElementChild as HTMLElement;
     expect(thumb.className).toContain("origin-left");
     expect(thumb.className).toContain("data-checked:origin-right");
@@ -193,6 +195,7 @@ describe("SegmentedControl", () => {
     const saved = ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight"].map(
       (k) => [k, Object.getOwnPropertyDescriptor(proto, k)] as const,
     );
+    // SAFETY: every entry came from querySelectorAll("button"), so `el` is an HTMLButtonElement.
     const index = (el: HTMLElement) =>
       Array.from(el.parentElement?.querySelectorAll("button") ?? []).indexOf(el as HTMLButtonElement);
     Object.defineProperty(proto, "offsetWidth", { configurable: true, get: () => 40 });
@@ -279,6 +282,7 @@ describe("sprouting success glyph", () => {
 describe("TimeseriesChart", () => {
   test("an empty series renders a labelled placeholder at the same height instead of crashing", () => {
     const { container } = render(<TimeseriesChart aria-label="Requests" series={[]} height={150} />);
+    // SAFETY: the placeholder is a plain HTML element; the assertion below fails if it is missing.
     const empty = container.querySelector("[data-empty]") as HTMLElement;
     expect(empty).not.toBeNull();
     expect(empty.getAttribute("role")).toBe("img");

@@ -20,6 +20,7 @@ export function getStaticPaths() {
   return components.map((item) => ({ params: { slug: item.name }, props: { item } }));
 }
 
+// SAFETY: getStaticPaths above passes each components entry as the item prop, and components holds Item values.
 const { item } = Astro.props as { item: Item };
 const file = sourcePath(item);
 const source = readFileSync(file, "utf8");

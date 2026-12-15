@@ -64,6 +64,7 @@ export const playground: Playground = {
     { prop: "children", kind: "text", default: "" },
   ],
   initial: { tone: "success", dot: true, children: "Live" },
+  // SAFETY: the tone select's options are the `tones` list, so v.tone is one of its members.
   render: (v) => (
     <Badge
       tone={v.tone as (typeof tones)[number]}

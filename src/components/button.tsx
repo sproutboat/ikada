@@ -55,6 +55,7 @@ function contentKey(node: ReactNode): string {
   return Children.toArray(node)
     .map((child) => {
       if (!isValidElement<{ children?: ReactNode }>(child)) return String(child);
+      // SAFETY: React element types may be components with an optional displayName, which the ElementType type does not expose.
       const type = isString(child.type)
         ? child.type
         : ((child.type as { displayName?: string }).displayName ?? child.type.name);

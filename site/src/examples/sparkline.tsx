@@ -69,6 +69,7 @@ export const playground: Playground = {
     { prop: "area", kind: "boolean", default: true },
     { prop: "current", kind: "boolean", default: true },
   ],
+  // SAFETY: the color select's `colors` list holds chart color token names, the ChartColorName union.
   render: (v) => (
     <div className="w-56">
       <Sparkline

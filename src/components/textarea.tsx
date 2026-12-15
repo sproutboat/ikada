@@ -15,6 +15,8 @@ export interface TextareaProps extends Omit<ComponentProps<"textarea">, "classNa
  * when the reader drags it.
  */
 export function Textarea({ invalid, mono, className, ref, ...props }: TextareaProps) {
+  // SAFETY: BaseInput renders our `<textarea />` through `render`, so the forwarded ref is a textarea element ref and
+  // the remaining textarea-only props spread onto that element (its input-typed props do not declare them).
   return (
     <BaseInput
       data-slot="textarea"

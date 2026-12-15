@@ -201,6 +201,7 @@ export function SettingsSection({
   const [error, setError] = useState<string | null>(null);
   const set = <K extends keyof ProjectSettings>(key: K, value: ProjectSettings[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
+  // SAFETY: values is a ProjectSettings state object, so Object.keys returns only its own keys.
   const dirty = (Object.keys(values) as (keyof ProjectSettings)[]).some((k) => values[k] !== saved[k]);
   const nameError = values.name.trim() ? undefined : "A project needs a name.";
 

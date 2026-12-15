@@ -51,6 +51,7 @@ export const playground: Playground = {
     { prop: "decorative", kind: "boolean", default: false },
   ],
   initial: { size: "lg" },
+  // SAFETY: the size select only offers sm, md, lg, the Spinner size union.
   render: (v) => (
     <Spinner size={v.size as "sm" | "md" | "lg"} label={String(v.label)} decorative={Boolean(v.decorative)} />
   ),

@@ -98,6 +98,7 @@ export const playground: Playground = {
     { prop: "deploy", kind: "boolean", default: false },
   ],
   initial: { area: true, deploy: true },
+  // SAFETY: the color select's `colors` list holds chart color token names, the ChartColorName union.
   render: (v) => (
     <div className="w-full">
       <TimeseriesChart

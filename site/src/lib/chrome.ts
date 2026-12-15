@@ -31,6 +31,7 @@ function themeToggle(): void {
   };
   sync();
   document.addEventListener("click", (e) => {
+    // SAFETY: a DOM click's target is the clicked element, or null.
     const b = (e.target as Element | null)?.closest("[data-theme-toggle]");
     if (!b) return;
     const next = root.dataset.theme === "light" ? "dark" : "light";
@@ -99,6 +100,7 @@ function drawer(): void {
   };
   burger.addEventListener("click", () => set(burger.getAttribute("aria-expanded") !== "true"));
   panel.addEventListener("click", (e) => {
+    // SAFETY: a DOM click's target is an element; the listener never receives synthetic window targets.
     if ((e.target as Element).closest("a")) set(false);
   });
   document.addEventListener("keydown", (e) => {
@@ -135,6 +137,7 @@ export function markCopied(b: HTMLElement): void {
 
 function copy(): void {
   document.addEventListener("click", async (e) => {
+    // SAFETY: a DOM click's target is the clicked element, or null.
     const b = (e.target as Element | null)?.closest<HTMLElement>("[data-copy], [data-copy-from]");
     if (!b) return;
     try {
@@ -190,11 +193,13 @@ export function wireSeg(group: HTMLElement): void {
   };
   radios().forEach((r) => (r.tabIndex = r.getAttribute("aria-checked") === "true" ? 0 : -1));
   group.addEventListener("click", (e) => {
+    // SAFETY: the radios in this group are buttons, so a [role=radio] match is an HTMLButtonElement.
     const b = (e.target as Element).closest<HTMLButtonElement>("[role=radio]");
     if (b && b.getAttribute("aria-checked") !== "true") select(b, false);
   });
   group.addEventListener("keydown", (e) => {
     const list = radios();
+    // SAFETY: activeElement is only compared by identity against the button list; non-buttons never match.
     const i = list.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
     const rtl = getComputedStyle(group).direction === "rtl";
@@ -224,6 +229,7 @@ function install(): void {
   if (!blocks.length) return;
   const apply = (pm: string): void => {
     for (const blk of blocks) {
+      // SAFETY: data-install is emitted by the site build as a JSON object mapping package managers to commands.
       const cmds = JSON.parse(blk.dataset.install ?? "{}") as Record<string, string>;
       if (!cmds[pm]) continue;
       const seg = blk.querySelector<HTMLElement>("[data-seg]");
@@ -237,8 +243,10 @@ function install(): void {
   const saved = localStorage.getItem("ikada-pm");
   if (saved && saved !== "npm") apply(saved);
   document.addEventListener("segchange", (e) => {
+    // SAFETY: segchange is dispatched on the segment element, a DOM element, and bubbles to document.
     const seg = e.target as HTMLElement;
     if (!seg.closest("[data-install]")) return;
+    // SAFETY: select() dispatches segchange as a CustomEvent whose detail is the segment's string value.
     const pm = String((e as CustomEvent).detail);
     localStorage.setItem("ikada-pm", pm);
     apply(pm);
@@ -248,10 +256,12 @@ function install(): void {
 /** Block stages: Preview / Code, viewport width, the file shown, a scoped theme. */
 function stages(): void {
   document.addEventListener("segchange", (e) => {
+    // SAFETY: segchange is dispatched on the segment element, a DOM element, and bubbles to document.
     const seg = e.target as HTMLElement;
     const stage = seg.closest<HTMLElement>("[data-bstage]");
     const role = seg.dataset.role;
     if (!stage || !role) return;
+    // SAFETY: select() dispatches segchange as a CustomEvent whose detail is the segment's string value.
     const v = String((e as CustomEvent).detail);
     if (role === "view") stage.dataset.view = v;
     if (role === "vp") stage.querySelector<HTMLElement>(".bview")?.setAttribute("data-vp", v);
@@ -262,6 +272,7 @@ function stages(): void {
     }
   });
   document.addEventListener("click", (e) => {
+    // SAFETY: a DOM click's target is the clicked element, or null.
     const b = (e.target as Element | null)?.closest<HTMLElement>("[data-stage-theme]");
     const stage = b?.closest<HTMLElement>("[data-bstage]");
     const scope = stage?.querySelector<HTMLElement>("[data-scope]");

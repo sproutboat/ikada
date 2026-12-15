@@ -45,6 +45,7 @@ const { cards, kind } = Astro.props;
   const PAD = 16;
   const FLOOR = 0.6;
   const fit = (el: HTMLElement) => {
+    // SAFETY: each .cfit preview is rendered inside a wrapper element, the box fit measures and reads.
     const box = el.parentElement as HTMLElement;
     el.style.setProperty("--s", "1");
     const w = el.offsetWidth;
@@ -62,9 +63,11 @@ const { cards, kind } = Astro.props;
     el.dataset.ready = "";
   };
   const all = [...document.querySelectorAll<HTMLElement>(".cfit")];
+  // SAFETY: every observed target is a .cfit wrapper whose first child is the preview element.
   const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target.firstElementChild as HTMLElement)));
   all.forEach((el) => {
     fit(el);
+    // SAFETY: .cfit elements are rendered inside a wrapper element, which is the box to observe.
     ro.observe(el.parentElement as HTMLElement);
   });
 </script>

@@ -58,6 +58,7 @@ export const playground: Playground = {
     { prop: "sprout", kind: "boolean", default: false },
   ],
   initial: { status: "success" },
+  // SAFETY: the status select's options are the `statuses` list, so v.status is one of its members.
   render: (v) => (
     <StatusGlyph
       // sprout plays on mount, so a change remounts it.

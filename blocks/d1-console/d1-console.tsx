@@ -220,6 +220,7 @@ export function runSelect(sql: string, tables: SqlTable[]): QueryResult {
     });
   }
   if (limit !== undefined) rows = rows.slice(0, Number(limit));
+  // SAFETY: picked only holds column indexes from index(), which throws unless table.columns[i] exists.
   return {
     columns: picked.map((i) => table.columns[i] as SqlColumn),
     rows: rows.map((r) => picked.map((i) => r[i] ?? null)),

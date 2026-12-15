@@ -49,6 +49,7 @@ export const playground: Playground = {
     { prop: "duration", kind: "number", min: 600, max: 4000, step: 200, default: 1600 },
   ],
   initial: { message: "Saved" },
+  // SAFETY: the appearance select only offers bubble or inline.
   render: (v) => (
     <InlineConfirm
       message={String(v.message) || "Saved"}

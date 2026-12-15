@@ -105,6 +105,7 @@ export const playground: Playground = {
     { prop: "disabled", kind: "boolean", default: false },
   ],
   initial: { legend: "Plan" },
+  // SAFETY: the orientation select only offers vertical or horizontal.
   render: (v) => (
     <RadioGroup
       aria-label="Plan"

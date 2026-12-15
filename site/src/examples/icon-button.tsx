@@ -92,6 +92,7 @@ export const playground: Playground = {
     { prop: "disabled", kind: "boolean", default: false },
   ],
   initial: { label: "Refresh", variant: "secondary" },
+  // SAFETY: the variant select offers members of `variants`; the size select offers sm, md, lg.
   render: (v) => (
     <IconButton
       label={String(v.label) || "Action"}

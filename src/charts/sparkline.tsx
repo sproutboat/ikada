@@ -146,6 +146,7 @@ export function Sparkline({
         placement: ["bottom", "top"],
         offset: 8,
         content: (points: readonly { datum: unknown }[]) => {
+          // SAFETY: the chart's marks are built from `rows: Row[]`, so every tooltip datum is a Row.
           const d = points[0]!.datum as Row;
           return tooltipCard(formatPoint?.(d.i), [
             { label: name, value: formatValue(d.v), color: stroke, active: true },

@@ -64,6 +64,7 @@ export const playground: Playground = {
     { prop: "delay", kind: "number", min: 0, max: 1000, step: 50, default: 450 },
   ],
   initial: { content: "Roll back to v47" },
+  // SAFETY: the side select's options are the `sides` list, so v.side is one of its members.
   render: (v) => (
     <Tooltip content={String(v.content)} side={v.side as (typeof sides)[number]} delay={Number(v.delay)}>
       <Button>Roll back</Button>

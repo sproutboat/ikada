@@ -55,6 +55,7 @@ export const examples: Example[] = [
 export const playground: Playground = {
   component: "DescriptionList",
   controls: [{ prop: "layout", kind: "select", options: ["inline", "stacked"], default: "inline" }],
+  // SAFETY: the layout select only offers inline or stacked.
   render: (v) => (
     <DescriptionList className="w-full max-w-xl" items={items} layout={v.layout as "inline" | "stacked"} />
   ),

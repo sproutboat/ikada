@@ -72,6 +72,7 @@ function Search({ groups, register }: { groups: PaletteGroup[]; register: (open:
 }
 
 export function mountSearch(_opener?: HTMLElement): () => void {
+  // SAFETY: the #search-pages script is emitted by the site build with the Page[] JSON it indexes.
   const pages = JSON.parse(document.getElementById("search-pages")?.textContent ?? "[]") as Page[];
   const byGroup = new Map<string, Page[]>();
   for (const p of pages) byGroup.set(p.group, [...(byGroup.get(p.group) ?? []), p]);

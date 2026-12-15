@@ -128,6 +128,7 @@ export const playground: Playground = {
     { prop: "disabled", kind: "boolean", default: false },
   ],
   initial: { destructive: true },
+  // SAFETY: the side and align selects offer members of `sides` and `aligns`.
   render: (v) => (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button>Actions</Button>} />

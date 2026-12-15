@@ -149,6 +149,7 @@ export const playground: Playground = {
     { prop: "busy", kind: "boolean", default: false },
   ],
   initial: { tone: "success", title: "Deployed", description: "robin is live." },
+  // SAFETY: the tone select's `tones` list matches the ToastTone values info, success, warning, danger, neutral.
   render: (v) => (
     <Button
       onClick={() =>
