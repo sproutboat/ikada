@@ -74,6 +74,7 @@ async function open(width: number, theme: "dark" | "light", o: OpenOpts = {}) {
     await c.send("Emulation.setCPUThrottlingRate", { rate: o.throttle });
   }
   await p.goto((o.url ?? URL0) + (o.q ?? ""));
+  // SAFETY: the chart page exposes its handle as window.__hero, or marks its shell data-backend=static.
   await p.waitForFunction(
     () =>
       (window as any).__hero ||
@@ -84,11 +85,13 @@ async function open(width: number, theme: "dark" | "light", o: OpenOpts = {}) {
   await sleep(700);
   return { ctx, p, errors };
 }
+// SAFETY: window.__hero is the untyped handle from the site's boot script; T is the callback's own return type.
 const hero = <T>(p: Page, fn: (h: any) => T): Promise<T> =>
   p.evaluate(`(${fn.toString()})(window.__hero)`) as Promise<T>;
 
 /** a vessel to press: one that is visible and clear of the text */
 async function aVessel(p: Page, k = 0): Promise<{ x: number; y: number; i: number }> {
+  // SAFETY: h.vessels() returns the chart's vessel records, which carry these fields.
   const v = (await hero(p, (h) => h.vessels())) as {
     i: number;
     x: number;
@@ -100,6 +103,7 @@ async function aVessel(p: Page, k = 0): Promise<{ x: number; y: number; i: numbe
   return vis[Math.min(k, vis.length - 1)]!;
 }
 async function canvasBox(p: Page) {
+  // SAFETY: the evaluated callback returns the canvas rect as the x, y, w, h numbers named here.
   return (await p.evaluate(() => {
     const r = document.querySelector(".hero-canvas")!.getBoundingClientRect();
     return { x: r.left, y: r.top, w: r.width, h: r.height };
@@ -112,6 +116,7 @@ async function act(p: Page, W: number) {
   const tap = async (x: number, y: number) => (W === 390 ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
   if (v) await tap(box.x + v.x, box.y + v.y);
   await sleep(450);
+  // SAFETY: the evaluated callback returns the numeric count of visible vessels.
   const sea = (await hero(p, (h) => {
     const pts = h.vessels().filter((s: any) => s.visible);
     return pts.length;
@@ -128,9 +133,11 @@ async function act(p: Page, W: number) {
     void ok;
     const x = box.w * f[0];
     const y = box.h * f[1];
+    // SAFETY: launches is an array, so its length is a number.
     const n = (await hero(p, (h) => h.getState().launches.length)) as number;
     await tap(box.x + x, box.y + y);
     await sleep(120);
+    // SAFETY: launches is an array, so its length is a number.
     const m = (await hero(p, (h) => h.getState().launches.length)) as number;
     if (m > n) break;
   }
@@ -145,6 +152,7 @@ if (on("posters")) {
       const { ctx, p } = await open(width, theme, { q: "?chart=freeze", dpr: width === 390 ? 2 : 1.5 });
       await p.evaluate(() => document.fonts.ready);
       await sleep(900); // the hero's entrance has landed, the mask is measured
+      // SAFETY: snapshot() returns a data URL string, which Buffer.from decodes below.
       const url = (await hero(p, (h) => h.snapshot("image/webp", 0.88))) as string;
       const buf = Buffer.from(url.split(",")[1]!, "base64");
       const f = `chart-${CAMERA}-${theme}-${width}.webp`;
@@ -201,14 +209,18 @@ if (on("a11y")) {
   let landed = "";
   for (let i = 0; i < 30; i++) {
     await p.keyboard.press("Tab");
+    // SAFETY: activeElement is an HTMLElement or null here, and className/aria-label are strings.
     landed = (await p.evaluate(() => (document.activeElement as HTMLElement)?.className ?? "")) as string;
     if (landed.includes("sbc-m")) break;
   }
+  // SAFETY: the focused marker has an aria-label string; the log below reports it.
   const first = (await p.evaluate(() => document.activeElement?.getAttribute("aria-label"))) as string;
   await p.keyboard.press("ArrowRight");
+  // SAFETY: the focused marker has an aria-label string; the log below reports it.
   const second = (await p.evaluate(() => document.activeElement?.getAttribute("aria-label"))) as string;
   await p.keyboard.press("Enter");
   await sleep(500);
+  // SAFETY: the focused marker has an aria-label string; the log below reports it.
   const woke = (await p.evaluate(() => document.activeElement?.getAttribute("aria-label"))) as string;
   await p.screenshot({ path: join(OUT, `${PREFIX}-focus.png`) });
   log(
@@ -222,14 +234,17 @@ if (on("a11y")) {
 if (on("reduced")) {
   const { ctx, p, errors } = await open(1440, "dark", { reduced: true });
   await sleep(1500);
+  // SAFETY: h.stats() returns the chart's counters, including this numeric frame count.
   const s0 = (await hero(p, (h) => h.stats())) as { frames: number };
   await sleep(1500);
+  // SAFETY: h.stats() returns the chart's counters, including this numeric frame count.
   const s1 = (await hero(p, (h) => h.stats())) as { frames: number };
   await p.screenshot({ path: join(OUT, `${PREFIX}-1440-dark-reduced.png`) });
   const box = await canvasBox(p);
   const v = await aVessel(p, 1);
   await p.mouse.click(box.x + v.x, box.y + v.y);
   await sleep(300);
+  // SAFETY: h.stats() returns the chart's counters, including this numeric frame count.
   const s2 = (await hero(p, (h) => h.stats())) as { frames: number };
   log(
     `reduced frames at rest: ${s0.frames} -> ${s1.frames} (no loop: equal) · after a press: ${s2.frames} · errors ${errors.length ? errors.join(" | ") : "none"}`,
@@ -247,10 +262,12 @@ if (on("perf")) {
     const { ctx, p } = await open(width, "dark", { throttle: thr });
     for (const cam of ["wide", "raft", "corner"] as const) {
       await hero(p, (h) => h.setCamera);
+      // SAFETY: the boot script exposes the chart handle as window.__hero, which has setCamera().
       await p.evaluate((c) => (window as any).__hero.setCamera(c, { animate: false }), cam);
       await sleep(1200);
       const measure = async (label: string, during: () => Promise<void>) => {
         await p.evaluate(() => {
+          // SAFETY: this sampler stores its frame deltas and rAF handle on window as __f and __raf.
           const w = window as any;
           w.__f = [];
           let last = performance.now();
@@ -261,13 +278,18 @@ if (on("perf")) {
           };
           w.__raf = requestAnimationFrame(tick);
         });
+        // SAFETY: h.stats() returns these numeric counters.
         const s0 = (await hero(p, (h) => h.stats())) as { frames: number; cpuMs: number };
         await during();
+        // SAFETY: the evaluated callback returns a number[] of frame deltas.
         const f = (await p.evaluate(() => {
+          // SAFETY: the sampler above stored the frame deltas and rAF handle on window.__f and __raf.
           const w = window as any;
           cancelAnimationFrame(w.__raf);
+          // SAFETY: the sampler only pushes numeric frame deltas into __f.
           return w.__f.slice(2) as number[];
         })) as number[];
+        // SAFETY: h.stats() returns these numeric performance counters.
         const s1 = (await hero(p, (h) => h.stats())) as {
           frames: number;
           cpuMs: number;
@@ -292,10 +314,14 @@ if (on("perf")) {
         const box = await canvasBox(p);
         for (let i = 0; i < 4; i++) {
           const v = await aVessel(p, i);
-          if (v) await p.evaluate((i2) => (window as any).__hero.wake(i2), v.i);
+          if (v)
+            // SAFETY: window.__hero is the chart handle, which has wake(id).
+            await p.evaluate((i2) => (window as any).__hero.wake(i2), v.i);
+          // SAFETY: window.__hero is the chart handle, which has deploy(x, y).
           await p.evaluate(([x, y]) => (window as any).__hero.deploy(x, y), [box.w * (0.45 + i * 0.1), box.h * 0.8]);
           await sleep(500);
         }
+        // SAFETY: window.__hero is the chart handle, which has sweep().
         await p.evaluate(() => (window as any).__hero.sweep());
         await sleep(2600);
       });
@@ -306,9 +332,11 @@ if (on("perf")) {
       ["raft", "wide"],
       ["wide", "corner"],
     ] as const) {
+      // SAFETY: window.__hero is the chart handle, which has setCamera(camera, options).
       await p.evaluate((x) => (window as any).__hero.setCamera(x, { animate: false }), a);
       await sleep(900);
       await p.evaluate(() => {
+        // SAFETY: this sampler stores its frame deltas and rAF handle on window as __f and __raf.
         const w = window as any;
         w.__f = [];
         let last = performance.now();
@@ -319,11 +347,15 @@ if (on("perf")) {
         };
         w.__raf = requestAnimationFrame(tick);
       });
+      // SAFETY: window.__hero is the chart handle, which has setCamera(camera).
       await p.evaluate((x) => (window as any).__hero.setCamera(x), c);
       await sleep(1100);
+      // SAFETY: the evaluated callback returns a number[] of frame deltas.
       const f = (await p.evaluate(() => {
+        // SAFETY: the sampler above stored the frame deltas and rAF handle on window.__f and __raf.
         const w = window as any;
         cancelAnimationFrame(w.__raf);
+        // SAFETY: the sampler only pushes numeric frame deltas into __f.
         return w.__f.slice(1) as number[];
       })) as number[];
       const live = f.slice(0, Math.round(f.length * 0.75));
@@ -362,9 +394,11 @@ if (on("handoff")) {
       a.click();
     }, to + "?chart=debug");
     await nav;
+    // SAFETY: the chart page boots window.__hero before the probe reads it.
     await p.waitForFunction(() => (window as any).__hero, null, { timeout: 15000 });
     await sleep(400);
     const r = await p.evaluate(async () => {
+      // SAFETY: the head script stores the accepted hand-off on window.__chartHandoff.
       const w = window as any;
       const ho = w.__chartHandoff;
       const first: string | undefined = w.__firstFrame;
@@ -425,6 +459,7 @@ if (on("rec")) {
     await loc.hover();
     await sleep(350);
     await Promise.all([p.waitForNavigation({ waitUntil: "load" }).catch(() => {}), loc.click()]);
+    // SAFETY: the chart page boots window.__hero before the probe continues.
     await p.waitForFunction(() => (window as any).__hero, null, { timeout: 15000 });
   };
   await go('.nav-links a[href^="/ikada"], .sbc-m[href="/ikada"]');
@@ -458,6 +493,7 @@ if ((on("hold") || what === "hold") && CAMERA === "raft") {
   await p.mouse.move(box0.x + box0.w * 0.55, box0.y + box0.h * 0.55);
   await p.mouse.down();
   await sleep(1200);
+  // SAFETY: the callback returns sweep as a boolean and launches.length as a number.
   const s = (await hero(p, (h) => {
     const t = h.getState();
     return { sweep: !!t.sweep, launches: t.launches.length };
@@ -468,6 +504,7 @@ if ((on("hold") || what === "hold") && CAMERA === "raft") {
   );
   await ctx.close();
 } else if (on("hold") || what === "hold") {
+  // SAFETY: the callback maps h.getState() to the plain object shape named by Promise<{...}>.
   const state = (p: Page) =>
     hero(p, (h) => {
       const s = h.getState();
@@ -532,7 +569,9 @@ if ((on("hold") || what === "hold") && CAMERA === "raft") {
     await quiet();
     const c0 = await state(p);
     // a spot of open water the chart itself accepts (not land, the text, the furniture)
+    // SAFETY: the callback returns the first deployable [x, y] point as a number[] or null.
     const spot = (await p.evaluate(() => {
+      // SAFETY: window.__hero is the chart handle, which exposes canDeploy/vessels/raftPoint.
       const h = (window as any).__hero;
       const c = document.querySelector(".hero-canvas")!.getBoundingClientRect();
       for (let fy = 0.5; fy < 0.95; fy += 0.04)
@@ -584,10 +623,12 @@ if (on("blueprint") || what === "blueprint") {
     const mobile = w === 390;
     const { ctx, p, errors } = await open(w, theme, { url: URL0 });
     await sleep(4500); // the ink has drawn
+    // SAFETY: the hero shell's data-blueprint attribute is the state string the test compares below.
     const opened = (await p.evaluate(() =>
       document.querySelector("[data-hero-shell]")?.getAttribute("data-blueprint"),
     )) as string;
     await p.screenshot({ path: join(OUT, `${PREFIX}-${w}-${theme}-sheet-rest.png`) });
+    // SAFETY: every rendered sheet label carries an aria-label string.
     const labels = (await p.evaluate(() =>
       [...document.querySelectorAll<SVGElement>(".sheet .lab")].map((l) => l.getAttribute("aria-label")),
     )) as string[];
@@ -601,6 +642,7 @@ if (on("blueprint") || what === "blueprint") {
     if (mobile) await tabs.tap();
     else await tabs.click();
     await sleep(600);
+    // SAFETY: the evaluated object returns a boolean, a count and a string-or-null label.
     const co = (await p.evaluate(() => ({
       callout: !!document.querySelector(".callout"),
       tabs: document.querySelectorAll(".callout [role=tab]").length,
@@ -614,14 +656,17 @@ if (on("blueprint") || what === "blueprint") {
     );
     await p.keyboard.press("Escape");
     await sleep(300);
+    // SAFETY: the evaluated negation returns a boolean.
     const closed = (await p.evaluate(() => !document.querySelector(".callout"))) as boolean;
     result(`${w} ${theme} Escape closes the callout`, closed, "");
     if (!mobile && theme === "dark") {
       // keyboard: Tab to a numbered label, Enter pins it and moves focus into the callout; Escape returns to the label
+      // SAFETY: activeElement is an HTMLElement or null; blur() only needs the element method.
       await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await p.locator('.sheet .lab[aria-label*="Dialog"]').focus();
       await p.keyboard.press("Enter");
       await sleep(500);
+      // SAFETY: the evaluated check returns a boolean.
       const inCallout = (await p.evaluate(
         () => !!document.activeElement?.closest(".callout") || document.activeElement?.classList.contains("callout"),
       )) as boolean;
@@ -631,14 +676,18 @@ if (on("blueprint") || what === "blueprint") {
       }
       await p.keyboard.press("Enter"); // the Delete app… trigger
       await sleep(600);
+      // SAFETY: the evaluated negation returns a boolean.
       const dlg = (await p.evaluate(() => !!document.querySelector('[role="dialog"]:not(.callout)'))) as boolean;
       await p.screenshot({ path: join(OUT, `${PREFIX}-${w}-${theme}-sheet-dialog.png`) });
       await p.keyboard.press("Escape");
       await sleep(900);
+      // SAFETY: the evaluated negation returns a boolean.
       const dlgGone = (await p.evaluate(() => !document.querySelector('[role="dialog"]:not(.callout)'))) as boolean;
+      // SAFETY: the evaluated double negation returns a boolean.
       const stillCallout = (await p.evaluate(() => !!document.querySelector(".callout"))) as boolean;
       await p.keyboard.press("Escape");
       await sleep(500);
+      // SAFETY: the coalescing expression returns an aria-label string, empty when unavailable.
       const back = (await p.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "")) as string;
       result(
         `${w} ${theme} keyboard: Enter pins and focuses the callout, a Dialog opens and Escape closes only it, a second Escape returns to the label`,
@@ -667,6 +716,7 @@ if (what === "reveal") {
       colorScheme: "dark",
     });
     await ctx.addInitScript(() => {
+      // SAFETY: the init script stores its frame and long-task samples on window as __f and __lt.
       const w2 = window as any;
       w2.__f = [];
       w2.__lt = [];
@@ -687,7 +737,9 @@ if (what === "reveal") {
     if (thr) await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: thr });
     await p.goto(URL0);
     await sleep(6500);
+    // SAFETY: the init script fills window.__f with [time, delta] number pairs.
     const f = (await p.evaluate(() => (window as any).__f)) as [number, number][];
+    // SAFETY: the init script fills window.__lt with [startTime, duration] number pairs.
     const lt = (await p.evaluate(() => (window as any).__lt)) as [number, number][];
     log(
       `reveal ${name} · long tasks (>50 ms) in the first 6 s: ${lt.length}, longest ${Math.max(0, ...lt.map((x) => x[1])).toFixed(0)} ms, total ${lt.reduce((a, x) => a + x[1], 0).toFixed(0)} ms; the ones after 2 s: ${lt.filter((x) => x[0] > 2000).length}`,
@@ -767,6 +819,7 @@ if (on("intro") || what === "intro") {
     await sleep(600);
     const r2 = await probe(p);
     await p.screenshot({ path: join(OUT, `${PREFIX}-${w}-${theme}-reload.png`) });
+    // SAFETY: window.__hero may be absent (static backend); its camera has numeric vz and lz fields.
     const shot = (await p.evaluate(() => (window as any).__hero?.getState().cam)) as
       | { vz: number; lz: number }
       | undefined;
@@ -786,6 +839,7 @@ if (on("intro") || what === "intro") {
     );
     // 4. arriving from sproutboat.com plays in full, flag or not
     await p.goto(origin + "/");
+    // SAFETY: the chart page boots window.__hero before the hand-off walk continues.
     await p.waitForFunction(() => (window as any).__hero, null, { timeout: 60000 });
     await sleep(1200);
     await p
@@ -796,6 +850,7 @@ if (on("intro") || what === "intro") {
     await p.waitForURL(/\/ikada/);
     await sleep(350);
     const h1 = await probe(p);
+    // SAFETY: classList.contains returns a boolean.
     const exact = (await p.evaluate(() => document.documentElement.classList.contains("chart-exact"))) as boolean;
     await sleep(5200);
     const h2 = await probe(p);
@@ -816,17 +871,21 @@ if (on("hover") || what === "hover") {
     log(`hover ${ok ? "PASS" : "FAIL"} · ${name} · ${detail}`);
   const watch = (p: Page) =>
     p.evaluate(() => {
+      // SAFETY: the watch script stores its hover trace and pointer coordinates on window.
       const w = window as any;
       w.__h = {
+        // SAFETY: the hover trace starts as an empty list of active-part ids or nulls.
         seq: [] as (string | null)[],
         nulls: 0,
         remounts: 0,
         mounts: 0,
+        // SAFETY: the tracked callout element starts null and later holds the DOM element or null.
         el: null as Element | null,
         t0: performance.now(),
       };
       const sheet = document.querySelector(".sheet")!;
       const root = document.querySelector(".art-a")!;
+      // SAFETY: pointermove delivers a PointerEvent, which carries clientX and clientY.
       addEventListener(
         "pointermove",
         (e) => ((w.__x = (e as PointerEvent).clientX), (w.__y = (e as PointerEvent).clientY)),
@@ -865,7 +924,9 @@ if (on("hover") || what === "hover") {
     });
   const read = (p: Page) =>
     p.evaluate(() => {
+      // SAFETY: the watch script stored its hover trace object on window.__h.
       const h = (window as any).__h;
+      // SAFETY: the watch script's counters are numbers, seq is ids or nulls, and at is the deactivation log array.
       return {
         at: h.at as unknown[],
         seq: h.seq as (string | null)[],
@@ -881,12 +942,14 @@ if (on("hover") || what === "hover") {
     const { ctx, p, errors } = await open(1440, "dark", { url: URL0, video: dir });
     await sleep(4500);
     await watch(p);
+    // SAFETY: the evaluated map returns label ids and numeric circle-center coordinates.
     const labs = (await p.evaluate(() =>
       [...document.querySelectorAll<SVGGElement>(".sheet .lab")].map((l) => {
         const r = l.querySelector("circle")!.getBoundingClientRect();
         return { id: l.dataset.id!, x: r.left + r.width / 2, y: r.top + r.height / 2 };
       }),
     )) as { id: string; x: number; y: number }[];
+    // SAFETY: the evaluated map returns part ids and numeric hit-center coordinates.
     const parts = (await p.evaluate(() =>
       [...document.querySelectorAll<SVGGElement>(".sheet .part")].map((g) => {
         const r = g.querySelector(".hit")!.getBoundingClientRect();
@@ -898,6 +961,7 @@ if (on("hover") || what === "hover") {
     const t = Date.now();
     await p.mouse.move(labs[0]!.x + 40, labs[0]!.y, { steps: 6 });
     await sleep(48);
+    // SAFETY: the evaluated expression returns a boolean.
     const early = (await p.evaluate(
       () => !!document.querySelector(".callout[data-on]") || !!document.querySelector(".callout"),
     )) as boolean;
@@ -911,6 +975,7 @@ if (on("hover") || what === "hover") {
     for (const l of labs.slice().reverse()) await p.mouse.move(l.x + 40, l.y, { steps: 14 });
     // across a part, its leader and its label in one stroke (the neighbours' gaps in between)
     // (along the leader, as a hand would: part, the dot, the elbow, the label)
+    // SAFETY: the evaluated map returns each leader's id and its parsed numeric point triples.
     const leaders = (await p.evaluate(() =>
       [...document.querySelectorAll<SVGGElement>(".sheet .lead")].map((g) => {
         const m = (g.querySelector("path")!.getAttribute("d") ?? "").match(/-?[\d.]+/g)!.map(Number);
@@ -932,12 +997,14 @@ if (on("hover") || what === "hover") {
       await p.mouse.move(l.x, l.y, { steps: 4 });
     }
     // into the callout and out again
+    // SAFETY: the evaluated callback returns the callout center as numeric x and y.
     const co = (await p.evaluate(() => {
       const r = document.querySelector(".callout")!.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     })) as { x: number; y: number };
     await p.mouse.move(co.x, co.y, { steps: 20 });
     await sleep(500);
+    // SAFETY: the sheet element exists while open, and its data-active attribute is a string or null.
     const stay = (await p.evaluate(() => (document.querySelector(".sheet") as Element).getAttribute("data-active"))) as
       | string
       | null;
@@ -975,6 +1042,7 @@ if (on("hover") || what === "hover") {
     const { ctx, p, errors } = await open(390, "light", { url: URL0 });
     await sleep(4500);
     await watch(p);
+    // SAFETY: the evaluated map returns label ids and numeric circle-center coordinates.
     const labs = (await p.evaluate(() =>
       [...document.querySelectorAll<SVGGElement>(".sheet .lab")].map((l) => {
         const r = l.querySelector("circle")!.getBoundingClientRect();
@@ -999,6 +1067,7 @@ if (on("hover") || what === "hover") {
     await p.screenshot({ path: join(OUT, `${PREFIX}-390-light-hover-touch.png`) });
     await p.keyboard.press("Escape");
     await sleep(400);
+    // SAFETY: the evaluated negation returns a boolean.
     const closed = (await p.evaluate(() => !document.querySelector(".callout"))) as boolean;
     result("390: Escape closes it", closed, "");
     result("390 console", errors.length === 0, errors.length ? errors.join(" | ") : "no errors");
@@ -1058,6 +1127,7 @@ if (on("segmented") || what === "segmented") {
           if (w === 390) await btn.tap().catch(() => {});
           else await btn.click({ timeout: 4000 }).catch(() => {});
           await sleep(650);
+          // SAFETY: the evaluated callback returns the named object of count, label, distance and pebble flag.
           const r = (await group.evaluate((g) => {
             const pressed = g.querySelector<HTMLElement>('button[aria-pressed="true"]');
             const peb = g.querySelector<HTMLElement>("[data-sb-pebble]");

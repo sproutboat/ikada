@@ -60,6 +60,7 @@ export const playground: Playground = {
     { prop: "hideLabel", kind: "boolean", default: false },
   ],
   initial: { status: "success", label: "Ready" },
+  // SAFETY: the status select's options are the `statuses` list, so v.status is one of its members.
   render: (v) => (
     <StatusDot
       // sprout plays on mount, so a change remounts it.

@@ -39,6 +39,7 @@ export function tv<const V extends Variants>(config: {
     cn(
       config.base,
       Object.keys(config.variants).map((group) => {
+        // SAFETY: group comes from Object.keys(config.variants), so it is one of V's variant names in TvProps<V>.
         const key = group as keyof TvProps<V>;
         const chosen = props[key] ?? config.defaultVariants?.[group];
         return chosen == null ? null : config.variants[group]?.[String(chosen)];

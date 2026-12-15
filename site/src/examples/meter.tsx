@@ -52,6 +52,7 @@ export const playground: Playground = {
     { prop: "tone", kind: "select", options: tones, default: "normal" },
   ],
   initial: { label: "Requests", value: 62 },
+  // SAFETY: the tone select's options are the `tones` list, so v.tone is one of its members.
   render: (v) => (
     <Meter
       label={v.label ? String(v.label) : undefined}

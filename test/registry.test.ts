@@ -62,10 +62,13 @@ describe("shadcn registry", () => {
   test("the theme ships the Afloat springs, keyframes and the reduced-motion substitutes", () => {
     const theme = registry.items.find((i) => i.name === "theme");
     const css = theme?.css ?? {};
+    // SAFETY: the generated theme JSON stores @layer base as a map of selectors to custom properties, checked below.
     const base = css["@layer base"] as Record<string, Record<string, string>>;
     expect(base[":root"]?.["--sb-spring-bob"]).toMatch(/^linear\(0, /);
     expect(base[":root"]?.["--sb-offset-press"]).toBe("calc(1px * var(--sb-move))");
+    // SAFETY: the generated theme JSON nests the reduced-motion media block under @layer base, checked below.
     const media = (css["@layer base"] as CssTree)["@media (prefers-reduced-motion: reduce)"] as CssTree;
+    // SAFETY: the reduced-motion :root block holds the custom-property string map the test reads.
     const reduced = media[":root"] as Record<string, string>;
     expect(reduced?.["--sb-spring-bob"]).toBe("cubic-bezier(0.23, 1, 0.32, 1)");
     expect(base[':root[data-motion="reduce"]']?.["--sb-move"]).toBe("0");

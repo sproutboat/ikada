@@ -837,6 +837,7 @@ function Blocks() {
 const groups = { basic: Basic, forms: Forms, data: DataGroup, nav: Nav, charts: Charts, blocks: Blocks } as const;
 
 export function Stress() {
+  // SAFETY: the `g` query parameter is looked up in `groups`; unknown names miss and fall back to Basic.
   const G = groups[group as keyof typeof groups] ?? Basic;
   return (
     <TooltipProvider>

@@ -633,6 +633,7 @@ export function world(): World {
 
 let yielding: Promise<World> | null = null;
 const yieldToMain = (): Promise<void> => {
+  // SAFETY: scheduler.yield is not in the DOM lib types; it is optional and checked before use.
   const sch = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
   if (sch?.yield) return sch.yield();
   return new Promise((r) => {

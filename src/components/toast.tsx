@@ -372,6 +372,7 @@ function ToastItem({ item }: { item: BaseToast }) {
     "\u0001",
   );
 
+  // SAFETY: useSwipeEdges returns one of the SWIPES_* constants, whose entries are SwipeEdge values.
   return (
     <Toast.Root
       data-slot="toast"

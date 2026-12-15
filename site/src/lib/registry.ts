@@ -23,7 +23,7 @@ export const siteDir = process.cwd();
 export const srcDir = join(siteDir, "..", "src");
 
 /** Every registry item; run `bun run registry` first if .registry/registry.json is missing. */
-export const items: Item[] = registry.items as Item[];
+export const items: Item[] = registry.items;
 
 /** Where a ui item's source lives under src/. */
 export function sourcePath(item: Item): string {

@@ -65,6 +65,7 @@ export const playground: Playground = {
     icon: true,
     action: true,
   },
+  // SAFETY: the as select only offers the heading tags h2, h3, h4.
   render: (v) => (
     <EmptyState
       title={String(v.title)}

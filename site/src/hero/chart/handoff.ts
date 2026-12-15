@@ -65,6 +65,7 @@ export function saveHandoff(handle: Handle, canvas: HTMLCanvasElement, theme: Th
 
 /** The hand-off the head script accepted for this page (or null). */
 export function takeHandoff(): Handoff | null {
+  // SAFETY: the head script parses sessionStorage's Handoff (v === 1) onto window.__chartHandoff before mount.
   return (window as HandoffWindow).__chartHandoff ?? null;
 }
 

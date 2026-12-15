@@ -94,6 +94,7 @@ try {
   if (stock.size < 10) fail(`expected the stock shadcn files in the fixture, found ${stock.size}`);
 
   // 3. every item
+  // SAFETY: registry.json was just built by this repository's registry script, which writes an items array of named entries.
   const index = JSON.parse(readFileSync(join(out, "registry.json"), "utf8")) as { items: { name: string }[] };
   const names = index.items.map((i) => i.name);
   const specs = names.map((n, i) => (i === 0 ? `${base}/${n}.json` : `@ikada/${n}`));

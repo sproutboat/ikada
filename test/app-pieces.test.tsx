@@ -255,7 +255,9 @@ describe("Pagination", () => {
           // a gap stands for at least two pages
           r.forEach((e, i) => {
             if (e !== "gap-start" && e !== "gap-end") return;
+            // SAFETY: entries are page numbers except the two gap marker strings this branch handles.
             const before = e === "gap-start" ? 1 : (r[i - 1] as number);
+            // SAFETY: the entry after a gap marker is always the following page number.
             const after = e === "gap-start" ? (r[i + 1] as number) : (r[i + 1] as number);
             expect(after - before - 1).toBeGreaterThanOrEqual(2);
           });

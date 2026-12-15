@@ -113,6 +113,7 @@ export default function HeroBlueprint({ version }: { version: string }) {
   // the live components are a lazy chunk: fetch it in idle time once the sheet is up
   useEffect(() => {
     if (!open) return undefined;
+    // SAFETY: DOM Window may lack requestIdleCallback; both members are optional and checked before use.
     const scheduler = window as Window & IdleScheduler;
     const idle = scheduler.requestIdleCallback;
     if (idle) {

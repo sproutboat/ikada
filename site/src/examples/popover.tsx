@@ -95,6 +95,7 @@ export const playground: Playground = {
     { prop: "align", kind: "select", options: aligns, default: "start" },
   ],
   initial: { side: "right", align: "center" },
+  // SAFETY: the side and align selects offer members of `sides` and `aligns`.
   render: (v) => (
     <Popover>
       <PopoverTrigger render={<Button />}>Rollout</PopoverTrigger>

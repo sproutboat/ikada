@@ -77,6 +77,7 @@ export const playground: Playground = {
   initial: { tone: "warning", title: "Storage is at 91%", children: "Writes pause at the limit." },
   render: (v) => (
     // Keyed on the values so a dismissed banner comes back when a control changes.
+    // SAFETY: the tone select's options are the `tones` list, so v.tone is one of its members.
     <Banner
       key={JSON.stringify(v)}
       tone={v.tone as (typeof tones)[number]}

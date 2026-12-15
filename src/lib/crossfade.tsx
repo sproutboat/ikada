@@ -57,6 +57,7 @@ export function Crossfade<T>({ layerKey, value, render, kind = "text", className
   const morphing = layers.length > 1;
   const inline = kind === "inline";
   // A span inside a button (a div there is invalid HTML); the same props either way.
+  // SAFETY: both tags take the same DOM props; the assertion narrows the union to the attribute type they share.
   const Tag = (inline ? "span" : "div") as "div";
 
   useEffect(() => {

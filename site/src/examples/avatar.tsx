@@ -40,6 +40,7 @@ export const playground: Playground = {
     { prop: "name", kind: "text", default: "" },
   ],
   initial: { size: "lg", name: "robin" },
+  // SAFETY: the size select only offers sm, md, lg, the Avatar size union.
   render: (v) => <Avatar name={String(v.name)} size={v.size as "sm" | "md" | "lg"} />,
   code: (v) => `<Avatar name="${String(v.name)}"${v.size !== "md" ? ` size="${v.size}"` : ""} />`,
 };

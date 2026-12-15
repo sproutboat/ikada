@@ -17,6 +17,7 @@ const opt = (k: string, d: string): string => {
 };
 const ORIGIN = opt("--origin", "http://127.0.0.1:4420");
 const OUT = resolve(opt("--out", "/tmp/qa-click-through"));
+// SAFETY: --shard takes "i/n" and defaults to "0/1"; split("/") yields the two numbers this tuple expects.
 const [SHARD, SHARDS] = opt("--shard", "0/1").split("/").map(Number) as [number, number];
 const QUICK = argv.includes("--quick");
 const ONLY = opt("--only", "");
@@ -61,7 +62,9 @@ const stats = { pages: 0, variants: 0, interactions: 0, tabStops: 0, maxLoadCls:
 const b = await chromium.launch({ channel: "chrome" });
 
 async function describe(p: Page, sel: string): Promise<string> {
+  // SAFETY: the evaluated callback returns a string, and the queried controls are HTML elements.
   return (await p.evaluate((s) => {
+    // SAFETY: the page's selectors target HTML elements, so a match is an HTMLElement.
     const el = document.querySelector(s) as HTMLElement | null;
     if (!el) return "(gone)";
     const t = (el.getAttribute("aria-label") || el.textContent || el.getAttribute("href") || "")
@@ -85,9 +88,11 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
   await ctx.addInitScript((t) => {
     localStorage.setItem("ikada-theme", t);
     localStorage.setItem("sb-theme", t);
+    // SAFETY: the init script tags window with its own counters; any lets that browser script assign them.
     const w2 = window as any;
     w2.__cls = 0;
     new PerformanceObserver((l) => {
+      // SAFETY: layout-shift entries expose hadRecentInput and value, which the base PerformanceEntry type omits.
       for (const e of l.getEntries() as any[]) if (!e.hadRecentInput) w2.__cls += e.value;
     }).observe({ type: "layout-shift", buffered: true });
   }, theme);
@@ -107,6 +112,7 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
   const add = async (i: Omit<Issue, "page" | "variant">, tag: string) => {
     issues.push({ page: path, variant, ...i, shot: await shot(tag) });
   };
+  // SAFETY: the init script sets window.__cls to a number, which evaluate returns as-is.
   const cls = async (): Promise<number> => (await p.evaluate(() => (window as any).__cls)) as number;
   const flushErrs = async (element: string, kind = "console error") => {
     while (errs.length) await add({ element, kind, detail: errs.shift()! }, "err-" + path);
@@ -125,6 +131,7 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
       { element: "page load", kind: "layout shift", detail: "during load", cls: +loadCls.toFixed(4) },
       "cls-" + path,
     );
+  // SAFETY: the evaluated arrow returns exactly the sw and iw numbers the assertion names.
   const ov = (await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }))) as {
     sw: number;
     iw: number;
@@ -138,6 +145,7 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
 
   if (interact) {
     // tag every interactive thing once
+    // SAFETY: the evaluated callback returns the numeric count of tagged interactive elements.
     const total = (await p.evaluate(() => {
       const sel =
         'button, [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], summary, select, input:not([type="hidden"]), textarea, [aria-haspopup], [data-theme-toggle], a[href^="#"], .sbc-m';
@@ -164,6 +172,7 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
       const url0 = p.url();
       // did the press change anything at all? (the segmented control tile once clicked "successfully" and did nothing)
       await p.evaluate(() => {
+        // SAFETY: the page script stores its mutation observer and counter on window as custom properties.
         const w2 = window as any;
         w2.__mo?.disconnect();
         w2.__mut = 0;
@@ -173,6 +182,7 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
       try {
         const el = p.locator(sel).first();
         await el.scrollIntoViewIfNeeded({ timeout: 2000 });
+        // SAFETY: only input elements have a meaningful type; other elements ignore the undefined/empty read.
         const tag = await el.evaluate((e) => e.tagName + ":" + ((e as HTMLInputElement).type || ""));
         if (/INPUT:(text|email|search|password)|TEXTAREA/i.test(tag)) {
           await el.click({ timeout: 2500 });
@@ -186,6 +196,7 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
         }
       } catch (e) {
         // the control is there but Playwright cannot settle on it (a looping spinner, a toast region moving): press it from the page
+        // SAFETY: locator(sel) targets the site's interactive controls, which are HTML elements with click().
         const js = await p
           .locator(sel)
           .first()
@@ -219,6 +230,7 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
             e.hasAttribute("data-pressed"),
         )
         .catch(() => false);
+      // SAFETY: the page script keeps the mutation count as a number on window.__mut.
       const muts = (await p.evaluate(() => (window as any).__mut)) as number;
       const navigated0 = p.url() !== url0;
       if (
@@ -244,9 +256,11 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
       stats.maxActionCls = Math.max(stats.maxActionCls, d);
       if (d > 0.01)
         await add({ element: name, kind: "layout shift", detail: "on press", cls: +d.toFixed(4) }, "shift-" + i);
+      // SAFETY: the evaluated comparison returns a boolean.
       const ov2 = (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) as boolean;
       if (ov2) await add({ element: name, kind: "horizontal overflow", detail: "after press" }, "ovf-" + i);
       // popups clipped by the viewport
+      // SAFETY: the evaluated callback builds and returns a string[] of clipped popup descriptions.
       const findClipped = async (): Promise<string[]> =>
         (await p.evaluate(() => {
           const out: string[] = [];
@@ -297,7 +311,9 @@ async function run(path: string, w: number, theme: "light" | "dark", interact: b
     const stops = QUICK ? 12 : 45;
     for (let k = 0; k < stops; k++) {
       const before = await cls();
+      // SAFETY: the callback returns the named plain object or null; the page's focusable elements are HTML elements.
       const info = (await p.evaluate(() => {
+        // SAFETY: activeElement is the focused element or null; the page's focusable elements are HTML elements.
         const el = document.activeElement as HTMLElement | null;
         if (!el || el === document.body) return null;
         const cs = getComputedStyle(el);
