@@ -61,7 +61,6 @@ function play(el: Element, frames: Frame[], options: KeyframeAnimationOptions): 
   for (const a of el.getAnimations()) a.cancel();
   return el.animate([first, ...frames.slice(1)], options);
 }
-const cancel = (el: Element) => el.getAnimations().forEach((a) => a.cancel());
 const running = (el: Element) => el.getAnimations().some((a) => a.playState === "running");
 const ignore = () => {};
 

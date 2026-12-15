@@ -254,7 +254,6 @@ function PaletteBody({
                 const i = index;
                 const isActive = i === activeIndex;
                 return (
-                  // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- keys are handled by the combobox input
                   <div
                     key={`${section.id}:${item.id}`}
                     id={optionId(i)}

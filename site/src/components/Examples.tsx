@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useState } from "react";
+import { lazy, Suspense, useId, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { Input } from "../../../src/components/input";
 import { SegmentedControl } from "../../../src/components/segmented-control";

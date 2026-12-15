@@ -1,0 +1,15 @@
+pre-commit:
+  parallel: false
+  commands:
+    # Format first, so lint sees the same code a human would after `bun run fmt`. Scoped to staged files only, so a
+    # commit never reformats files you did not touch. The glob stays the JS/TS/JSON family: keep it a superset of what
+    # `bun run fmt` rewrites in code, or a file gets formatted by the tree-wide run and never by the hook.
+    format:
+      glob: "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json,jsonc}"
+      run: bunx oxfmt --write --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    # Whole-tree, not staged-file-scoped: oxlint takes about a second here, and a lint issue anywhere should block
+    # every commit, not just ones that happen to touch the file it is in.
+    lint:
+      glob: "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"
+      run: bun run lint

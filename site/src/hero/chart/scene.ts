@@ -408,9 +408,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
   let glow: HTMLCanvasElement | null = null;
   let baseKey = "";
   let lastC = -1e9;
-  let Sg = new Float32Array(0);
   let Vg = new Float32Array(0);
-  let Wg = new Float32Array(0);
   let gw = 0;
   let gh = 0;
   let cs = 8;
@@ -596,8 +594,6 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
     cs = step;
     gw = Math.ceil(W / cs) + 2;
     gh = Math.ceil(H / cs) + 2;
-    Sg = new Float32Array(gw * gh);
-    Wg = new Float32Array(gw * gh);
     Vg = new Float32Array(gw * gh);
   }
   let camMoving = false;
@@ -717,7 +713,6 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
   function drawBase(L: Layout, cheap: boolean): void {
     const c = bg;
     const P = pal;
-    const INK = P.ink;
     ensureTint();
     ensureTextures();
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
