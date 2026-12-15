@@ -29,6 +29,8 @@ const ogImageUrl = "https://sproutboat.com/og/ikada.png";
 const here = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
 const isCurrent = (h: string): boolean => here === h.replace(/\/$/, "");
 const searchPages = sideNav.flatMap((g) => g.links.map((l) => ({ group: g.heading, label: l.label, href: l.href })));
+const SPROUT_LEAF =
+  "M1.92 15A8.4 8.4 0 0 1 2.8 8.4A11 11 0 0 1 10.73 15ZM11.36 15A16 16 0 0 1 20.8 3.2A11.5 11.5 0 0 1 21.28 15ZM11.4 21A8.4 8.4 0 0 1 2.51 16.5L11.23 16.5A11 11 0 0 1 11.4 21ZM11.4 21A16 16 0 0 1 11.16 16.5L20.31 16.5A11.5 11.5 0 0 1 11.4 21ZM11.4 21L11.23 16.5L11.16 16.5Z";
 ---
 
 <!doctype html>
@@ -125,8 +127,19 @@ const searchPages = sideNav.flatMap((g) => g.links.map((l) => ({ group: g.headin
       <a class="brand" href={href("/")} aria-label="ikada home">
         <span class="mark"><IkadaMark size={26} motion="interactive" /></span><span class="word">ikada</span>
       </a>
+      <a class="family-mobile" href="/" aria-label="Sproutboat home">
+        <svg class="family-leaf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={SPROUT_LEAF} fill="currentColor" /></svg>
+        <span>Sproutboat</span>
+        <span class="family-arrow" aria-hidden="true">↗</span>
+      </a>
       <nav class="links" aria-label="Main">
         {topNav.map((l) => <a href={l.href} aria-current={l.match(here) ? "page" : undefined}>{l.label}</a>)}
+        <span class="vsep" aria-hidden="true"></span>
+        <a class="family" href="/" aria-label="Sproutboat home">
+          <svg class="family-leaf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={SPROUT_LEAF} fill="currentColor" /></svg>
+          <span>Sproutboat</span>
+          <span class="family-arrow" aria-hidden="true">↗</span>
+        </a>
       </nav>
       <span class="spacer"></span>
       <button class="search" type="button" data-search aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
@@ -149,6 +162,7 @@ const searchPages = sideNav.flatMap((g) => g.links.map((l) => ({ group: g.headin
         <ul class="top">
           <li><a href={href("/")} aria-current={isCurrent(href("/")) ? "page" : undefined}>Home</a></li>
           {topNav.map((l) => <li><a href={l.href} aria-current={l.match(here) ? "page" : undefined}>{l.label}</a></li>)}
+          <li><a href="/">Sproutboat <span aria-hidden="true">↗</span></a></li>
           <li><a href={REPO_URL}>GitHub</a></li>
         </ul>
         <div class="groups">
