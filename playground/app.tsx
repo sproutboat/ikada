@@ -62,6 +62,8 @@ export function App() {
   function pickTheme(next: Theme) {
     document.documentElement.setAttribute("data-theme", next);
     document.documentElement.classList.toggle("dark", next === "dark");
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", next);
     try {
       localStorage.setItem("sb-theme", next);
     } catch {

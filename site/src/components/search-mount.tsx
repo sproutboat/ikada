@@ -89,8 +89,7 @@ export function mountSearch(_opener?: HTMLElement): () => void {
   let open: () => void = () => {};
   const host = document.createElement("div");
   document.body.append(host);
-  let ready!: () => void;
-  const mounted = new Promise<void>((r) => (ready = r));
+  const { promise: mounted, resolve: ready } = Promise.withResolvers<void>();
   createRoot(host).render(
     <Search
       groups={groups}

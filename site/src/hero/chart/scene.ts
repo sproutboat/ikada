@@ -2375,7 +2375,7 @@ export async function mount(canvas: HTMLCanvasElement, opts: MountOptions): Prom
   let paused = false;
 
   function stats(): Stats {
-    const sorted = costs.slice().sort((a, b) => a - b);
+    const sorted = costs.toSorted((a, b) => a - b);
     const now = performance.now();
     const recent = stamps.filter((s) => now - s < 1000).length;
     return {

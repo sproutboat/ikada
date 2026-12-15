@@ -19,6 +19,8 @@ export function setTheme(next: "light" | "dark", scope: HTMLElement = root): voi
   root.classList.add("no-transitions");
   scope.dataset.theme = next;
   scope.classList.toggle("dark", next === "dark");
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (meta && scope === root) meta.content = next;
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("no-transitions")));
 }
 

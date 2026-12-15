@@ -54,7 +54,7 @@ const SPROUT_LEAF =
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="preload" href={figtreeUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={href("/favicon.svg?v=r2")} type="image/svg+xml" />
@@ -66,9 +66,12 @@ const SPROUT_LEAF =
       // Before first paint: the saved choice, else the system's. `dark` class on <html> (the standard) plus data-theme, which the site's own CSS and hero read.
       (() => {
         const saved = localStorage.getItem("ikada-theme");
-        const light = saved ? saved === "light" : matchMedia("(prefers-color-scheme: light)").matches;
+        const pinned = saved === "light" || saved === "dark" ? saved : null;
+        const light = pinned ? pinned === "light" : matchMedia("(prefers-color-scheme: light)").matches;
         document.documentElement.dataset.theme = light ? "light" : "dark";
         document.documentElement.classList.toggle("dark", !light);
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = pinned || "light dark";
       })();
       // The mark's first-paint drop plays once per session (site.css, .ikm).
       try {

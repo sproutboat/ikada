@@ -81,7 +81,7 @@ function layout(W: number, H: number, copyBottom?: number, navHeight?: number, t
     ["cleat", geo.cleat],
     ["buoy", geo.buoy],
   ];
-  const sorted = parts.slice().sort((a, b) => a[1].anchor[1] - b[1].anchor[1]);
+  const sorted = parts.toSorted((a, b) => a[1].anchor[1] - b[1].anchor[1]);
   const labelX = W - m - 14 - labelCol;
   const gap = mobile ? 44 : 56;
   const ys = sorted.map((p) => p[1].anchor[1]);
