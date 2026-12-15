@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error" },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "jsPlugins": [{ "name": "anti-slop", "specifier": "./tools/oxlint/anti-slop/index.ts" }],
+  "ignorePatterns": [
+    "dist/**",
+    ".e2e-output/**",
+    "site/.astro/**",
+    "site/dist/**",
+    "fixtures/**",
+    "tools/oxlint/anti-slop/**"
+  ],
+  "rules": {
+    "anti-slop/no-module-mocking": "error",
+    "anti-slop/no-reflect-apply": "error",
+    "anti-slop/no-reflect-get": "error",
+    "anti-slop/no-unknown-returns": "error",
+    "anti-slop/no-unknown-type-aliases": "error",
+    "anti-slop/no-widen-then-assert": "error"
+  }
+}

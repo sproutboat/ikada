@@ -161,8 +161,10 @@ function toc(): void {
     let current: HTMLAnchorElement | undefined;
     for (const t of targets) if (t.el.getBoundingClientRect().top <= line) current = t.a;
     if (atEnd) current = targets.at(-1)?.a ?? current;
-    for (const t of targets)
-      t.a === current ? t.a.setAttribute("aria-current", "true") : t.a.removeAttribute("aria-current");
+    for (const t of targets) {
+      if (t.a === current) t.a.setAttribute("aria-current", "true");
+      else t.a.removeAttribute("aria-current");
+    }
   };
   addEventListener("scroll", () => (raf ||= requestAnimationFrame(pick)), { passive: true });
   addEventListener("resize", () => (raf ||= requestAnimationFrame(pick)), { passive: true });

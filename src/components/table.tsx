@@ -70,7 +70,6 @@ export function Table({
       data-slot="table"
       role="region"
       aria-label={label}
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll region must be keyboard-focusable
       tabIndex={0}
       data-sticky={stickyHeader || undefined}
       style={maxHeight ? { maxHeight } : undefined}

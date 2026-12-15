@@ -644,7 +644,6 @@ export function Sheet({
   const T = L.title;
   const hintX = L.hint[0];
   const hintY = L.hint[1];
-  const activeLabel = active ? labelOf(active) : null;
 
   return (
     <div
@@ -724,7 +723,6 @@ export function Sheet({
           ))}
           {paint.map((id, pi) => {
             const g = partGeo[id];
-            const lab = labelOf(id);
             const dl = B0 + pi * 70;
             return (
               <g

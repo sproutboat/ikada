@@ -128,7 +128,7 @@ console.log(
 for (const e of [...external].sort()) console.log(`  ${e}`);
 if (problems.length) {
   console.log(`\n${problems.length} problems:`);
-  for (const p of [...new Set(problems)]) console.log(`  ${p}`);
+  for (const p of new Set(problems)) console.log(`  ${p}`);
   process.exit(1);
 }
 console.log("\nNo 404s, no missing anchors, no dead placeholders, no no-op demo anchors.");

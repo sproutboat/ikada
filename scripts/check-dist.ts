@@ -38,7 +38,8 @@ for (const file of walk(dist).filter((f) => f.endsWith(".js"))) {
 for (const file of walk(dist).filter((f) => f.endsWith(".d.ts"))) {
   const code = readFileSync(file, "utf8");
   for (const m of code.matchAll(/\bfrom\s*["'](\.{1,2}\/[^"']+)["']/g)) {
-    if (!/\.js$/.test(m[1] ?? "")) problems.push(`${relative(dist, file)}: type import ${m[1]} has no .js extension`);
+    if (!(m[1] ?? "").endsWith(".js"))
+      problems.push(`${relative(dist, file)}: type import ${m[1]} has no .js extension`);
   }
 }
 if (!clients) problems.push("no module in dist has a use-client directive");

@@ -38,7 +38,7 @@ describe("package", () => {
       for (const f of readdirSync(join(root, dir)).filter((n) => n.endsWith(".tsx"))) {
         const code = read(`${dir}/${f}`);
         const needs = /\buse[A-Z]\w*\(|\bcreateContext\b|\bon[A-Z]\w*=/.test(code.replace(/\/\/.*$/gm, ""));
-        if (needs && !/^"use client";/.test(code)) missing.push(`${dir}/${f}`);
+        if (needs && !code.startsWith('"use client";')) missing.push(`${dir}/${f}`);
       }
     }
     expect(missing).toEqual([]);

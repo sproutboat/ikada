@@ -6,12 +6,30 @@
 
 Bun is the package manager (`bun.lock` is committed; CI uses `--frozen-lockfile`).
 
-- `bun run check`: `tokens:check`, `typecheck` and `test`. Run it before every commit.
+- `bun run check`: `tokens:check`, `typecheck`, `lint` and `test`. Run it before every commit.
 - `bun run fmt` / `fmt:check`: oxfmt, 120 columns. CI gates on `fmt:check`.
 - `bun run playground`: gallery and dashboard sandbox at :5180.
 - `bun run e2e`: Playwright against the playground at 390px and 1440px, light and dark.
 - `bun run site` / `site:build`: the docs site and shadcn registry in `site/` (see site/README.md). The registry is generated from `src/` by `scripts/build-registry.ts`; never edit registry JSON by hand.
 - `bun run tokens`: regenerate `src/theme.css`, `src/tokens.generated.ts` and the DESIGN.md token tables from `tokens/tokens.ts`.
+
+## Tooling
+
+Pinned once here, so a bump is one decision (sproutboat/cloud#327). cli, cloud, packages and ikada use the same oxlint and
+`@oxlint/plugins`. They are exact versions in `package.json`, and CI installs from the lockfile.
+
+| Tool                      | Pin                                                                  |
+| ------------------------- | -------------------------------------------------------------------- |
+| oxlint, `@oxlint/plugins` | 1.97.0                                                               |
+| TypeScript                | 7.0.2                                                                |
+| lefthook                  | 2.1.14 (pre-commit: oxfmt on staged files, then whole-tree `oxlint`) |
+| oxfmt                     | 0.66.0                                                               |
+
+`.oxlintrc.json` runs oxlint's default rules (the correctness category) as errors, with unused disable directives
+reported. No preset, no off-list, no baseline. A genuine false positive gets an inline
+`oxlint-disable-next-line <rule> -- <reason>`. Of the 15 anti-slop rules (`tools/oxlint/anti-slop`, see its
+`PROVENANCE.md`), only the six this tree passes are on; add a rule to the config when its findings are at zero.
+`fixtures/` (consumer apps) is not linted. Type-aware rules (`oxlint-tsgolint`) come later, one rule at a time.
 
 ## Rules
 

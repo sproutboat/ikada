@@ -463,7 +463,7 @@ export interface World {
 
 let cached: World | null = null;
 function* worldSteps(): Generator<void, World> {
-  const f = sField ?? (yield* fieldSteps());
+  if (!sField) yield* fieldSteps();
   // harbour: the first water on the ray from the land's centre outward
   const out = DIR;
   let hp: V2 = BAY;
