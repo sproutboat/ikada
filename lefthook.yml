@@ -1,6 +1,8 @@
 pre-commit:
   parallel: false
   commands:
+    policy:
+      run: bun scripts/sproutboat-policy.ts --staged
     # Format first, so lint sees the same code a human would after `bun run fmt`. Scoped to staged files only, so a
     # commit never reformats files you did not touch. The glob stays the JS/TS/JSON family: keep it a superset of what
     # `bun run fmt` rewrites in code, or a file gets formatted by the tree-wide run and never by the hook.
@@ -13,3 +15,14 @@ pre-commit:
     lint:
       glob: "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"
       run: bun run lint
+
+commit-msg:
+  commands:
+    policy:
+      run: bun scripts/sproutboat-policy.ts --commit-msg {1}
+
+pre-push:
+  commands:
+    policy:
+      files: git ls-files
+      run: bun scripts/sproutboat-policy.ts --range origin/main..HEAD
