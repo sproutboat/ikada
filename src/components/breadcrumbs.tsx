@@ -3,8 +3,9 @@
 import { useRender } from "@base-ui/react/use-render";
 import { Fragment } from "react";
 import type { ComponentProps, ReactNode } from "react";
-import { cn, coarseTarget, focusRing, pressMotion } from "../lib/cn";
+import { cn, coarseTarget, focusRing } from "../lib/cn";
 import { ChevronRightIcon, MoreIcon } from "../lib/icons";
+import { Button } from "./button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu";
 
 export interface BreadcrumbItem {
@@ -87,11 +88,7 @@ export function Breadcrumbs({ items, maxItems = 4, className, ref, ...props }: B
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       aria-label={`${hidden.length} more levels`}
-                      className={cn(
-                        "inline-grid size-7 place-items-center rounded-md text-fg-muted hover:bg-hover hover:text-fg pointer-coarse:size-11",
-                        pressMotion,
-                        focusRing,
-                      )}
+                      render={<Button variant="ghost" size="none" className="size-7 pointer-coarse:size-11" />}
                     >
                       <MoreIcon />
                     </DropdownMenuTrigger>

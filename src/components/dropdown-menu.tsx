@@ -75,15 +75,15 @@ const itemStyles = [
 
 export interface DropdownMenuItemProps extends Omit<ComponentProps<typeof Menu.Item>, "className"> {
   className?: string;
-  /** Destructive items use the danger text color. */
-  destructive?: boolean;
+  /** "destructive" uses the danger text color. */
+  variant?: "default" | "destructive";
 }
 
-export function DropdownMenuItem({ className, destructive = false, ...props }: DropdownMenuItemProps) {
+export function DropdownMenuItem({ className, variant = "default", ...props }: DropdownMenuItemProps) {
   return (
     <Menu.Item
       data-slot="dropdown-menu-item"
-      className={cn(itemStyles, destructive && "text-danger-fg", className)}
+      className={cn(itemStyles, variant === "destructive" && "text-danger-fg", className)}
       {...props}
     />
   );

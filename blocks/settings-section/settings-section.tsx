@@ -227,7 +227,7 @@ export function SettingsSection({
           <Field label="Name" error={nameError}>
             <Input value={values.name} onChange={(event) => set("name", event.target.value)} autoComplete="off" />
           </Field>
-          <Field label="URL name" description="Part of every sprout's hostname, so it cannot change.">
+          <Field label="URL name" description="Part of every sprout’s hostname, so it cannot change.">
             <Input value={values.slug} mono readOnly disabled />
           </Field>
           <Field label="Region" description="New sprouts run here.">
@@ -244,7 +244,7 @@ export function SettingsSection({
         <div className="flex flex-col divide-y divide-hairline">
           <SwitchRow
             label="Email when a deploy fails"
-            description="With the build log's last lines and a link to retry."
+            description="With the build log’s last lines and a link to retry."
             checked={values.notifyFailedDeploys}
             onCheckedChange={(checked) => set("notifyFailedDeploys", checked)}
           />

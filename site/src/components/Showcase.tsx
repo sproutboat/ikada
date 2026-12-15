@@ -44,7 +44,7 @@ function Cell({ tile, children }: { tile: Tile; children: ReactNode }) {
   );
 }
 
-export default function HomeShowcase({ tiles }: { tiles: Tile[] }) {
+export default function Showcase({ tiles }: { tiles: Tile[] }) {
   return (
     <TooltipProvider>
       <ul className="bento" aria-label="Live components">

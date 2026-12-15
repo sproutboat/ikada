@@ -53,22 +53,19 @@ export function CodeBlock({ code, label, wrap = false, copyable = true, classNam
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 end-0 w-14 rounded-e-lg bg-linear-to-r from-transparent via-code-bg/90 to-code-bg"
           />
-          <InlineConfirm
-            message="Copied"
-            announce="Copied to clipboard"
-            className="absolute end-1.5 top-1.5 rounded-md bg-code-bg"
-          >
-            {({ confirm, active }) => (
-              <IconButton
-                label={active ? "Copied" : `Copy ${label.toLowerCase()}`}
-                size="sm"
-                onClick={() => copy(confirm)}
-                className="text-fg-muted hover:text-fg"
-              >
-                {active ? <CheckIcon className="text-brand-fg" /> : <CopyIcon />}
-              </IconButton>
-            )}
-          </InlineConfirm>
+          <span className="absolute end-1.5 top-1.5 rounded-md bg-code-bg">
+            <InlineConfirm message="Copied" announce="Copied to clipboard">
+              {({ confirm, active }) => (
+                <IconButton
+                  label={active ? "Copied" : `Copy ${label.toLowerCase()}`}
+                  size="sm"
+                  onClick={() => copy(confirm)}
+                >
+                  {active ? <CheckIcon className="text-brand-fg" /> : <CopyIcon />}
+                </IconButton>
+              )}
+            </InlineConfirm>
+          </span>
         </>
       ) : null}
     </div>

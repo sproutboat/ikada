@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { InlineConfirm, ToastProvider, deployToast, toast } from "../src";
+import { Button, InlineConfirm, ToastProvider, deployToast, toast } from "../src";
 import type { ToastEvent } from "../src";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -274,7 +274,7 @@ describe("InlineConfirm", () => {
   test("shows the word next to the control, announces it, then goes away", async () => {
     render(
       <InlineConfirm message="Copied" duration={150}>
-        {({ confirm }) => <button onClick={confirm}>Copy</button>}
+        {({ confirm }) => <Button onClick={confirm}>Copy</Button>}
       </InlineConfirm>,
     );
     await userEvent.click(screen.getByRole("button", { name: "Copy" }));

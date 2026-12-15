@@ -5,6 +5,7 @@ import { useState } from "react";
 import {
   Banner,
   Breadcrumbs,
+  Button,
   CommandPalette,
   EmptyState,
   Meter,
@@ -62,7 +63,7 @@ describe("Banner", () => {
   test("dismissible banner hides and calls onDismiss; action renders", async () => {
     let dismissed = 0;
     render(
-      <Banner title="Quota" dismissible onDismiss={() => (dismissed += 1)} action={<button type="button">View</button>}>
+      <Banner title="Quota" dismissible onDismiss={() => (dismissed += 1)} action={<Button>View</Button>}>
         86% used
       </Banner>,
     );
@@ -110,7 +111,7 @@ describe("PageHeader", () => {
       <PageHeader
         title="field-notes"
         status={<span>Live</span>}
-        actions={<button type="button">Deploy</button>}
+        actions={<Button>Deploy</Button>}
         breadcrumbs={<Breadcrumbs items={[{ label: "Org", href: "/" }, { label: "Project" }]} />}
         tabs={
           <PageTabs>
@@ -294,7 +295,7 @@ describe("Table", () => {
         </Table>
         <Table label="Error">
           <TableBody>
-            <TableError colSpan={3} action={<button type="button">Retry</button>}>
+            <TableError colSpan={3} action={<Button>Retry</Button>}>
               Try later
             </TableError>
           </TableBody>
@@ -320,7 +321,7 @@ describe("EmptyState", () => {
         icon={<svg data-testid="icon" />}
         title="No databases"
         description="Create one."
-        action={<button type="button">Create</button>}
+        action={<Button>Create</Button>}
       />,
     );
     expect(screen.getByRole("heading", { name: "No databases", level: 3 })).toBeTruthy();
@@ -435,9 +436,7 @@ function PaletteHarness({ onSelect = () => {} }: { onSelect?: (id: string) => vo
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)}>
-        Open palette
-      </button>
+      <Button onClick={() => setOpen(true)}>Open palette</Button>
       <CommandPalette
         open={open}
         onOpenChange={setOpen}

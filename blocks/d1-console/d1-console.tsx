@@ -9,9 +9,10 @@ import { Badge } from "../../src/components/badge";
 import { Banner } from "../../src/components/banner";
 import { Button } from "../../src/components/button";
 import { Kbd } from "../../src/components/kbd";
+import { Label } from "../../src/components/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../src/components/table";
 import { Textarea } from "../../src/components/textarea";
-import { cn, focusRing } from "../../src/lib/cn";
+import { cn } from "../../src/lib/cn";
 import { ChevronRightIcon, DatabaseIcon, PlayIcon, TableIcon } from "../../src/lib/icons";
 
 export type SqlValue = string | number | null;
@@ -289,16 +290,14 @@ function TablesTree({
         return (
           <li key={t.name} className="">
             <div className="flex items-center gap-0.5">
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="none"
                 tabIndex={-1}
                 aria-expanded={expanded}
                 aria-label={`${expanded ? "Hide" : "Show"} columns of ${t.name}`}
                 onClick={() => toggle(t.name)}
-                className={cn(
-                  "grid size-7 shrink-0 place-items-center rounded-md text-fg-muted hover:bg-hover hover:text-fg pointer-coarse:size-11",
-                  focusRing,
-                )}
+                className="size-7 shrink-0 pointer-coarse:size-11"
               >
                 <ChevronRightIcon
                   className={cn(
@@ -306,19 +305,16 @@ function TablesTree({
                     expanded && "rotate-90",
                   )}
                 />
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="row"
+                size="row"
                 data-tree-item
                 aria-current={current === t.name ? "true" : undefined}
                 title={`SELECT * FROM ${t.name}`}
                 onClick={() => onQuery(t.name)}
                 onKeyDown={(event) => onKey(event, t.name)}
-                className={cn(
-                  "flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-start hover:bg-hover",
-                  "aria-[current=true]:bg-hover",
-                  focusRing,
-                )}
+                className="min-w-0 flex-1"
               >
                 <TableIcon className="text-fg-muted" />
                 <span
@@ -330,7 +326,7 @@ function TablesTree({
                 <span className="shrink-0 text-sb-xs text-fg-muted tabular-nums">
                   {t.rows.length.toLocaleString("en")}
                 </span>
-              </button>
+              </Button>
             </div>
             {expanded ? (
               <ul className="flex flex-col gap-1 pt-1 pb-2 ps-11 pe-2" aria-label={`Columns of ${t.name}`}>
@@ -391,10 +387,12 @@ function ResultGrid({ outcome, busy }: { outcome: Outcome | null; busy: boolean 
       {count ? (
         <Table label="Query result" containerClassName="rounded-none shadow-none" maxHeight="24rem" stickyHeader>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="w-10 bg-surface text-end">#</TableHead>
+            <TableRow hover={false}>
+              <TableHead className="w-10" numeric>
+                #
+              </TableHead>
               {result.columns.map((c, i) => (
-                <TableHead key={c.name} className={cn("bg-surface whitespace-nowrap", numeric[i] && "text-end")}>
+                <TableHead key={c.name} numeric={numeric[i]}>
                   <span className="font-mono">{c.name}</span>{" "}
                   <span className="text-sb-xs font-normal text-fg-muted">{c.type}</span>
                 </TableHead>
@@ -404,17 +402,18 @@ function ResultGrid({ outcome, busy }: { outcome: Outcome | null; busy: boolean 
           <TableBody>
             {result.rows.map((row, r) => (
               <TableRow key={r}>
-                <TableCell className="py-1.5 text-end font-mono text-sb-xs text-fg-muted tabular-nums">
+                <TableCell dense numeric mono size="xs" tone="muted">
                   {r + 1}
                 </TableCell>
                 {row.map((value, c) => (
                   <TableCell
                     key={c}
+                    dense
+                    mono
+                    size="sm"
+                    numeric={numeric[c]}
                     title={value === null ? "NULL" : String(value)}
-                    className={cn(
-                      "max-w-72 truncate py-1.5 font-mono text-sb-sm whitespace-nowrap",
-                      numeric[c] && "text-end tabular-nums",
-                    )}
+                    className="max-w-72 truncate whitespace-nowrap"
                   >
                     {value === null ? (
                       <span className="text-fg-muted">NULL</span>
@@ -485,14 +484,12 @@ export function D1Console({
             <span className="min-w-0 flex-1 truncate font-mono text-sb-sm font-semibold" title={database}>
               {database}
             </span>
-            <button
-              type="button"
+            <Button
+              variant="subtle"
+              size="sm"
               aria-expanded={showTables}
               onClick={() => setShowTables((v) => !v)}
-              className={cn(
-                "inline-flex h-7 items-center gap-1 rounded-md px-2 text-sb-sm text-fg-muted hover:bg-hover hover:text-fg pointer-coarse:h-11 @3xl:hidden",
-                focusRing,
-              )}
+              className="@3xl:hidden"
             >
               {tables.length} tables
               <ChevronRightIcon
@@ -501,7 +498,7 @@ export function D1Console({
                   showTables && "rotate-90",
                 )}
               />
-            </button>
+            </Button>
           </div>
           <div className={cn(!showTables && "@max-3xl:hidden")}>
             <p className="px-3 pt-2 text-sb-xs text-fg-muted @max-3xl:hidden">Tables · click one to query it</p>
@@ -511,9 +508,7 @@ export function D1Console({
 
         <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-3 border-b border-hairline px-3 py-2">
-            <label htmlFor={editorId} className="text-sb-sm font-semibold">
-              Query
-            </label>
+            <Label htmlFor={editorId}>Query</Label>
             <span className="text-sb-xs text-fg-muted @max-md:hidden">Read-only · one statement</span>
             <Button
               variant="primary"
@@ -543,7 +538,8 @@ export function D1Console({
                 void execute();
               }
             }}
-            className="min-h-32 resize-y rounded-none bg-well shadow-none hover:shadow-none focus-visible:bg-well focus-visible:outline-offset-[-2px]"
+            appearance="embedded"
+            className="min-h-32 resize-y"
           />
           <ResultGrid outcome={outcome} busy={busy} />
         </div>

@@ -5,6 +5,7 @@ import { SegmentedControl } from "../../../src/components/segmented-control";
 import { Select } from "../../../src/components/select";
 import { Switch } from "../../../src/components/switch";
 import { TooltipProvider } from "../../../src/components/tooltip";
+import { cn } from "../../../src/lib/cn";
 import { Code } from "../lib/highlight";
 import { initialValues, writeCode } from "../lib/playground";
 import type { Control, Example, Playground as PlaygroundSpec, PlaygroundValues, Preview } from "../examples/types";
@@ -33,7 +34,7 @@ function load(slug: string, part: Part): ComponentType {
   const loader = modules[`../examples/${slug}.tsx`];
   const made: ComponentType = loader
     ? lazy(() => loader().then((mod) => ({ default: () => (part === "top" ? <Top mod={mod} /> : <List mod={mod} />) })))
-    : () => <p>No live examples for this component yet.</p>;
+    : () => <p className="text-pretty">No live examples for this component yet.</p>;
   cache.set(key, made);
   return made;
 }
@@ -194,7 +195,7 @@ function Stage({
       <div className={aside ? "pg" : undefined}>
         <div>
           <div
-            className={`${top ? "stage-preview top" : "stage-preview"}${theme === "dark" ? " dark" : ""}`}
+            className={cn("stage-preview", top && "top", theme === "dark" && "dark")}
             data-theme={theme ?? undefined}
             data-demo
             hidden={view !== "preview"}

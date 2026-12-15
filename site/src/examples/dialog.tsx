@@ -132,7 +132,7 @@ export const preview: Preview = () => (
 export const thumb: Preview = () => (
   <div className="w-60 rounded-xl bg-raised p-4 text-fg shadow-dialog">
     <p className="text-sb-lg font-bold">Delete project?</p>
-    <p className="mt-1.5 text-sb-base text-fg-muted">This cannot be undone.</p>
+    <p className="mt-1.5 text-pretty text-sb-base text-fg-muted">This cannot be undone.</p>
     <div className="mt-4 flex justify-end gap-2">
       <Button size="sm">Cancel</Button>
       <Button size="sm" variant="danger">

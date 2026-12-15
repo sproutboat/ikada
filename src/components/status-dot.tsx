@@ -18,6 +18,10 @@ export interface StatusDotProps extends Omit<ComponentProps<"span">, "children">
   pulse?: boolean;
   /** Success that just happened: the shape sprouts on mount (grows up and sends one ring out). */
   sprout?: boolean;
+  /** Label type size; default base, sm for dense rows. */
+  size?: "base" | "sm";
+  /** Label color override; default follows the foreground. */
+  labelTone?: "default" | "muted" | "danger";
 }
 
 /** A status shape with its label, for lists and headers. Never colour alone. */
@@ -29,6 +33,8 @@ export function StatusDot({
   live = false,
   pulse = false,
   sprout = false,
+  size = "base",
+  labelTone = "default",
   className,
   ref,
   ...props
@@ -39,7 +45,12 @@ export function StatusDot({
       data-slot="status-dot"
       ref={ref}
       data-status={status}
-      className={cn("inline-flex max-w-full items-center gap-2 text-sb-base text-fg", className)}
+      className={cn(
+        "inline-flex max-w-full items-center gap-2",
+        size === "sm" ? "text-sb-sm" : "text-sb-base",
+        labelTone === "danger" ? "text-danger-fg" : labelTone === "muted" ? "text-fg-muted" : "text-fg",
+        className,
+      )}
       {...props}
     >
       <StatusGlyph tone={status} live={live} pulse={pulse} sprout={sprout} />

@@ -110,16 +110,22 @@ export function TableBody({ className, ...props }: ComponentProps<"tbody">) {
 export interface TableRowProps extends ComponentProps<"tr"> {
   /** Highlights the row and sets aria-selected. Pair with a checkbox cell: that is the control. */
   selected?: boolean;
+  /** Row hover tint. Default true; false for rows whose cells handle their own hover. */
+  hover?: boolean;
+  /** Shows the pointer cursor for a row that selects or opens something. */
+  clickable?: boolean;
 }
 
-export function TableRow({ selected = false, className, ...props }: TableRowProps) {
+export function TableRow({ selected = false, hover = true, clickable = false, className, ...props }: TableRowProps) {
   return (
     <tr
       data-slot="table-row"
       aria-selected={selected || undefined}
       data-selected={selected || undefined}
       className={cn(
-        "group/row transition-colors duration-(--sb-duration-hover) ease-hover hover:bg-hover/60",
+        "group/row transition-colors duration-(--sb-duration-hover) ease-hover",
+        hover && "hover:bg-hover/60",
+        clickable && "cursor-pointer",
         "data-selected:bg-hover data-selected:hover:bg-hover",
         className,
       )}
@@ -145,6 +151,8 @@ export interface TableHeadProps
   sort?: SortDirection;
   /** Makes the header a sort button; called when it is pressed. */
   onSort?: () => void;
+  /** Removes the end padding, for a tight checkbox or row-number column. */
+  flushEnd?: boolean;
 }
 
 /** A column header. Sortable ones hold a button (Enter or Space) and set `aria-sort`. */
@@ -154,6 +162,7 @@ export function TableHead({
   onSort,
   hideBelow,
   numeric,
+  flushEnd = false,
   className,
   children,
   ...props
@@ -168,6 +177,7 @@ export function TableHead({
         cellBase,
         "h-10 whitespace-nowrap bg-surface text-sb-sm font-semibold text-fg-muted shadow-[inset_0_-1px_0_var(--sb-hairline)]",
         numeric && numericClass,
+        flushEnd && "pe-0",
         hideBelow && hideBelowClass[hideBelow],
         className,
       )}
@@ -199,18 +209,47 @@ export function TableHead({
   );
 }
 
+export interface TableCellProps extends ComponentProps<"td">, HideBelowProps, NumericProps {
+  /** Muted text for secondary columns. */
+  tone?: "default" | "muted";
+  /** Type size for dense data; default inherits the table body size. */
+  size?: "base" | "sm" | "xs";
+  /** Monospace face for ids, keys and values. */
+  mono?: boolean;
+  /** Tabular figures without changing the column alignment. */
+  tabular?: boolean;
+  /** Tighter vertical padding for dense data grids. */
+  dense?: boolean;
+  /** Removes the end padding, for a tight checkbox or icon column. */
+  flushEnd?: boolean;
+}
+
+const cellSizeClass = { base: "", sm: "text-sb-sm", xs: "text-sb-xs" } as const;
+
 export function TableCell({
   hideBelow,
   numeric,
+  tone = "default",
+  size = "base",
+  mono = false,
+  tabular = false,
+  dense = false,
+  flushEnd = false,
   className,
   ...props
-}: ComponentProps<"td"> & HideBelowProps & NumericProps) {
+}: TableCellProps) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
         cellBase,
         "h-(--sb-row-h) shadow-[inset_0_-1px_0_var(--sb-hairline)] group-last/row:shadow-none",
+        cellSizeClass[size],
+        tone === "muted" && "text-fg-muted",
+        mono && "font-mono",
+        tabular && "tabular-nums",
+        dense && "py-1.5",
+        flushEnd && "pe-0",
         numeric && numericClass,
         hideBelow && hideBelowClass[hideBelow],
         className,
@@ -223,7 +262,7 @@ export function TableCell({
 /** One cell spanning every column, for the empty, loading and error bodies. */
 function StateRow({ colSpan, className, children }: { colSpan: number; className?: string; children: ReactNode }) {
   return (
-    <TableRow className="hover:bg-transparent">
+    <TableRow hover={false}>
       <td data-slot="table-state" colSpan={colSpan} className={cn("px-4 py-10 text-center", className)}>
         {children}
       </td>

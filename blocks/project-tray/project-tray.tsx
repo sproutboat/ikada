@@ -2,7 +2,7 @@
  * A recessed tray per project holding its sprouts as floating cards: each card has a status tile,
  * the hostname and one state line, and an empty project offers to plant its first sprout.
  */
-import { buttonStyles } from "../../src/components/button";
+import { Button, buttonStyles } from "../../src/components/button";
 import { StatusDot } from "../../src/components/status-dot";
 import type { Status } from "../../src/components/status";
 import { cn, focusRing } from "../../src/lib/cn";
@@ -177,7 +177,7 @@ function SproutCard({ sprout, href }: { sprout: Sprout; href: string }) {
     <a
       href={href}
       className={cn(
-        "flex min-w-0 flex-col gap-2.5 rounded-[0.6875rem] bg-surface p-3.5 pb-3 text-fg shadow-card",
+        "flex min-w-0 flex-col gap-2.5 rounded-xl bg-surface p-3.5 pb-3 text-fg shadow-card",
         "transition-shadow duration-(--sb-duration-hover) ease-hover hover:shadow-float",
         focusRing,
       )}
@@ -190,7 +190,7 @@ function SproutCard({ sprout, href }: { sprout: Sprout; href: string }) {
         {sprout.trigger && sprout.trigger !== "http" ? (
           <span
             title={sprout.trigger}
-            className="max-w-[40%] shrink-0 truncate rounded-md bg-neutral-soft px-1.5 py-0.5 font-mono text-sb-xs font-semibold text-neutral-fg"
+            className="max-w-2/5 shrink-0 truncate rounded-md bg-neutral-soft px-1.5 py-0.5 font-mono text-sb-xs font-semibold text-neutral-fg"
           >
             {sprout.trigger}
           </span>
@@ -205,10 +205,9 @@ function SproutCard({ sprout, href }: { sprout: Sprout; href: string }) {
           live={l.live}
           pulse={l.pulse}
           label={stateLine(sprout)}
-          className={cn(
-            "min-w-0 truncate text-sb-sm",
-            sprout.status === "deploy_failed" ? "text-danger-fg" : "text-fg-muted",
-          )}
+          size="sm"
+          labelTone={sprout.status === "deploy_failed" ? "danger" : "muted"}
+          className="min-w-0 truncate"
         />
       </span>
     </a>
@@ -251,15 +250,10 @@ function Tray({
               {formatCompact(requests)} requests, 24 h
             </span>
           ) : null}
-          <button
-            type="button"
-            onClick={onNewSprout}
-            className={buttonStyles({ variant: "ghost", size: "sm" })}
-            aria-label={`New sprout in ${project.name}`}
-          >
+          <Button variant="ghost" size="sm" onClick={onNewSprout} aria-label={`New sprout in ${project.name}`}>
             <PlusIcon />
             Sprout
-          </button>
+          </Button>
           <a
             href={href}
             className={cn(buttonStyles({ variant: "ghost", size: "sm" }), "size-(--sb-control-h-sm) px-0")}
@@ -276,22 +270,13 @@ function Tray({
           ))}
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={onNewSprout}
-          className={cn(
-            "flex min-h-24 w-full flex-col items-center justify-center gap-1 rounded-[0.6875rem] p-4 text-center text-sb-sm text-fg-muted",
-            "border border-dashed border-hairline-strong",
-            "transition-colors duration-(--sb-duration-hover) ease-hover hover:bg-hover hover:text-fg",
-            focusRing,
-          )}
-        >
+        <Button variant="dashed" size="none" radius="xl" onClick={onNewSprout}>
           <span className="inline-flex items-center gap-1.5 font-semibold text-fg">
             <PlusIcon />
             Plant the first sprout
           </span>
           Start from a template, a repository or the CLI.
-        </button>
+        </Button>
       )}
     </section>
   );

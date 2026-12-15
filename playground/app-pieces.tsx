@@ -32,7 +32,7 @@ export function AppPiecesSection() {
       title="Account and app pieces"
       hint="Avatar, SegmentedControl, RadioGroup, SensitiveInput, DescriptionList, Pagination, CodeBlock and the router link adapter."
     >
-      <Row label="Link with render: the router's element wears the ikada styles (here a stand-in for TanStack's Link)">
+      <Row label="Link with render: the router’s element wears the ikada styles (here a stand-in for TanStack’s Link)">
         <Link render={<RouterLink to="/projects" />}>Sprouts</Link>
         <Link href="https://sproutboat.com" external>
           Documentation
@@ -48,7 +48,7 @@ export function AppPiecesSection() {
         <div className="w-full max-w-xs">
           <SegmentedControl aria-label="Theme" options={themes} value={theme} onValueChange={setTheme} />
         </div>
-        <div className="w-full max-w-[12rem]">
+        <div className="w-full max-w-48">
           <SegmentedControl
             aria-label="Density"
             size="sm"
@@ -126,7 +126,7 @@ export function AppPiecesSection() {
       <Row label="Pagination: full with gaps, compact, first page, single page">
         <div className="flex w-full flex-col items-start gap-3">
           <Pagination page={page} pageCount={12} onPageChange={setPage} />
-          <Pagination compact page={page} pageCount={12} onPageChange={setPage} />
+          <Pagination size="compact" page={page} pageCount={12} onPageChange={setPage} />
           <Pagination page={1} pageCount={3} onPageChange={() => {}} />
           <Pagination page={1} pageCount={1} onPageChange={() => {}} />
         </div>

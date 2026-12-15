@@ -11,8 +11,8 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "onChange">
   pageCount: number;
   /** Called with the page to go to. */
   onPageChange: (page: number) => void;
-  /** Previous and next plus "Page 3 of 12", no number buttons. Use it on narrow screens. */
-  compact?: boolean;
+  /** "compact" shows previous and next plus "Page 3 of 12", no number buttons. Use it on narrow screens. */
+  size?: "default" | "compact";
   /** Pages shown either side of the current one. Default 1. */
   siblings?: number;
 }
@@ -51,7 +51,7 @@ export function Pagination({
   page,
   pageCount,
   onPageChange,
-  compact = false,
+  size = "default",
   siblings = 1,
   className,
   ref,
@@ -75,7 +75,7 @@ export function Pagination({
       >
         <ChevronLeftIcon className="rtl:-scale-x-100" />
       </button>
-      {compact ? (
+      {size === "compact" ? (
         <span className="min-w-0 px-2 text-sb-sm text-fg-muted tabular-nums" aria-live="polite">
           Page {page} of {pageCount}
         </span>

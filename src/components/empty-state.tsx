@@ -12,6 +12,8 @@ export interface EmptyStateProps extends Omit<ComponentProps<"div">, "title"> {
   action?: ReactNode;
   /** Heading level of the title. */
   as?: "h2" | "h3" | "h4";
+  /** Vertical room around the content; default is 32px, roomy is 48px. */
+  padding?: "default" | "roomy";
 }
 
 /** What an empty list or page says: a title, one line on what goes here, and one action. */
@@ -21,6 +23,7 @@ export function EmptyState({
   description,
   action,
   as: Heading = "h3",
+  padding = "default",
   className,
   ref,
   ...props
@@ -29,7 +32,11 @@ export function EmptyState({
     <div
       data-slot="empty-state"
       ref={ref}
-      className={cn("mx-auto flex max-w-sm flex-col items-center gap-3 px-4 py-8 text-center", className)}
+      className={cn(
+        "mx-auto flex max-w-sm flex-col items-center gap-3 px-4 text-center",
+        padding === "roomy" ? "py-12" : "py-8",
+        className,
+      )}
       {...props}
     >
       {icon ? (

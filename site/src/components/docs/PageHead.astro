@@ -14,14 +14,14 @@ interface Props {
   title: string;
   lede?: string;
   baseUi?: boolean;
-  size?: string;
+  compressed?: string;
   source?: string;
   registry?: string;
   /** Markdown of the page for "Copy page for AI". */
   markdown?: string;
 }
-const { crumbs, title, lede, baseUi, size, source, registry, markdown } = Astro.props;
-const hasMeta = Boolean(baseUi || size || source || registry || markdown);
+const { crumbs, title, lede, baseUi, compressed, source, registry, markdown } = Astro.props;
+const hasMeta = Boolean(baseUi || compressed || source || registry || markdown);
 ---
 
 <nav class="crumbs" aria-label="Page path">
@@ -40,7 +40,7 @@ const hasMeta = Boolean(baseUi || size || source || registry || markdown);
   hasMeta ? (
     <div class="meta">
       {baseUi ? <span class="chip" title="Built on Base UI primitives">Base UI</span> : null}
-      {size ? <span class="chip" title="Gzipped size of the files the CLI writes">{size} gzip</span> : null}
+      {compressed ? <span class="chip" title="Gzipped size of the files the CLI writes">{compressed} gzip</span> : null}
       {source ? (
         <a class="chip" href={source}>
           Source <Icon name="ext" />

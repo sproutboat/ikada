@@ -13,7 +13,7 @@ import { InlineConfirm } from "../../src/components/inline-confirm";
 import { Input } from "../../src/components/input";
 import { SegmentedControl } from "../../src/components/segmented-control";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "../../src/components/table";
-import { cn, focusRing, pressMotion } from "../../src/lib/cn";
+import { cn } from "../../src/lib/cn";
 import { formatBytes } from "../../src/lib/format";
 import { CheckIcon, KeyIcon, SearchIcon, TrashIcon, UndoIcon } from "../../src/lib/icons";
 
@@ -155,20 +155,10 @@ function prefixesOf(entries: KvEntry[]): string[] {
 /** A toggle chip for one quick filter. */
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 font-mono text-sb-xs shadow-[inset_0_0_0_1px_var(--sb-hairline-strong)] pointer-coarse:h-11",
-        pressMotion,
-        active ? "bg-neutral-soft font-semibold text-fg" : "text-fg-muted hover:bg-hover hover:text-fg",
-        focusRing,
-      )}
-    >
+    <Button type="button" variant="chip" size="chip-sm" aria-pressed={active} onClick={onClick}>
       {active ? <CheckIcon className="size-3" /> : null}
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -280,7 +270,7 @@ export function KvBrowser({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search keys"
-              className="ps-9"
+              leadingIcon
             />
           </div>
         </div>
@@ -307,12 +297,14 @@ export function KvBrowser({
             stickyHeader
           >
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="bg-surface">Key</TableHead>
-                <TableHead hideBelow="sm" className="w-24 bg-surface text-end">
+              <TableRow hover={false}>
+                <TableHead>Key</TableHead>
+                <TableHead hideBelow="sm" numeric className="w-24">
                   Size
                 </TableHead>
-                <TableHead className="w-24 bg-surface text-end">Expires</TableHead>
+                <TableHead numeric className="w-24">
+                  Expires
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody ref={listRef}>
@@ -327,12 +319,14 @@ export function KvBrowser({
                   <TableRow
                     key={entry.key}
                     selected={entry.key === selected}
-                    className="cursor-pointer"
+                    clickable
                     onClick={() => select(entry.key)}
                   >
-                    <TableCell className="max-w-0 py-1.5">
-                      <button
-                        type="button"
+                    <TableCell dense className="max-w-0">
+                      <Button
+                        variant="text"
+                        size="none"
+                        radius="sm"
                         data-kv-key
                         aria-current={entry.key === selected ? "true" : undefined}
                         tabIndex={
@@ -341,22 +335,14 @@ export function KvBrowser({
                         onClick={() => select(entry.key)}
                         onKeyDown={(event) => onListKey(event, index)}
                         title={entry.key}
-                        className={cn(
-                          "block max-w-full truncate rounded-sm text-start font-mono text-sb-sm",
-                          entry.key === selected && "font-semibold",
-                          focusRing,
-                        )}
                       >
                         {entry.key}
-                      </button>
+                      </Button>
                     </TableCell>
-                    <TableCell
-                      hideBelow="sm"
-                      className="py-1.5 text-end text-sb-sm whitespace-nowrap text-fg-muted tabular-nums"
-                    >
+                    <TableCell hideBelow="sm" dense numeric size="sm" tone="muted" className="whitespace-nowrap">
                       {formatBytes(sizeOf(entry))}
                     </TableCell>
-                    <TableCell className="py-1.5 text-end text-sb-sm whitespace-nowrap tabular-nums">
+                    <TableCell dense numeric size="sm" className="whitespace-nowrap">
                       {entry.expiresIn === undefined ? (
                         <span className="text-fg-muted">never</span>
                       ) : (
@@ -393,12 +379,7 @@ export function KvBrowser({
         >
           {current ? (
             <>
-              <CopyId
-                value={current.key}
-                display={current.key}
-                label="Copy key name"
-                className="min-w-0 font-semibold"
-              />
+              <CopyId value={current.key} display={current.key} label="Copy key name" strong className="min-w-0" />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sb-sm text-fg-muted">Value</span>
                 {formatted ? (
@@ -446,8 +427,7 @@ export function KvBrowser({
                   {({ confirm }) => (
                     <Button
                       size="sm"
-                      variant={armed ? "danger" : "ghost"}
-                      className={cn(!armed && "text-danger-fg hover:text-danger-fg")}
+                      variant={armed ? "danger" : "danger-ghost"}
                       onClick={() => remove(confirm)}
                       onBlur={() => setArmed(false)}
                     >

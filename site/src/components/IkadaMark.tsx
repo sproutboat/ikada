@@ -39,6 +39,8 @@ export interface IkadaMarkProps extends Omit<
   loadingDelay?: number;
   /** Plays the success moment each time this turns true. */
   success?: boolean;
+  /** Adds the loading-loop layout class for a mark that is waiting on a preview. */
+  spinner?: boolean;
   ref?: Ref<IkadaMarkHandle>;
 }
 
@@ -49,6 +51,7 @@ export function IkadaMark({
   loading = false,
   loadingDelay = 400,
   success = false,
+  spinner = false,
   ref,
   className,
   ...props
@@ -96,7 +99,7 @@ export function IkadaMark({
     height: size,
     fill: "currentColor",
     focusable: "false" as const,
-    className: ["ikm", className].filter(Boolean).join(" "),
+    className: ["ikm", spinner && "ikm-spinner", className].filter(Boolean).join(" "),
     ...(title ? { role: "img" } : { "aria-hidden": true as const }),
   };
   const label = title ? <title>{title}</title> : null;

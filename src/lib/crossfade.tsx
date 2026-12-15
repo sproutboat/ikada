@@ -30,15 +30,15 @@ export interface CrossfadeProps<T> {
 const layerMotion = [
   "transition-[opacity,filter,translate,scale] duration-(--sb-duration-toast-in) ease-out",
   // The incoming layer starts blurred and a few pixels low. --sb-move is 0 under reduced motion: only the fade stays.
-  "starting:opacity-0 starting:blur-[3px] starting:translate-y-[calc(3px*var(--sb-move))]",
+  "starting:opacity-0 starting:blur-xs starting:translate-y-[calc(3px*var(--sb-move))]",
 ].join(" ");
 
-const leaving = "pointer-events-none opacity-0 blur-[3px] -translate-y-[calc(3px*var(--sb-move))]";
+const leaving = "pointer-events-none opacity-0 blur-xs -translate-y-[calc(3px*var(--sb-move))]";
 
 // Inline (a button's label): opacity and a 3px blur only, nothing travels, and nothing plays on the first render.
 const inlineMotion = "transition-[opacity,filter] duration-(--sb-duration-dialog-in) ease-(--ease-out)";
-const inlineStart = "starting:opacity-0 starting:blur-[3px]";
-const inlineLeaving = "pointer-events-none opacity-0 blur-[3px]";
+const inlineStart = "starting:opacity-0 starting:blur-xs";
+const inlineLeaving = "pointer-events-none opacity-0 blur-xs";
 
 /**
  * Crossfades between versions of its content: the old layer blurs out while the new one blurs in

@@ -193,6 +193,7 @@ export const typeScale = {
   xs: { size: 12, line: 16, weight: 500, tracking: 0, use: "Captions, keycaps, dense meta" },
   sm: { size: 13, line: 20, weight: 400, tracking: 0, use: "Labels, helper text, table meta" },
   base: { size: 14, line: 20, weight: 400, tracking: 0, use: "Body, controls, table cells" },
+  control: { size: 16, line: 24, weight: 400, tracking: 0, use: "Touch inputs (16px avoids mobile zoom)" },
   md: { size: 15, line: 22, weight: 600, tracking: -0.005, use: "Section titles" },
   lg: { size: 18, line: 26, weight: 700, tracking: -0.01, use: "Dialog and panel titles" },
   xl: { size: 24, line: 32, weight: 700, tracking: -0.015, use: "Page titles on small screens" },
@@ -260,6 +261,11 @@ export const shadow = {
     "primary-pressed": "inset 0 2px 3px oklch(0.2 0.06 152 / 0.45)",
     field: "inset 0 0 0 1px var(--sb-control-edge)",
     "field-hover": "inset 0 0 0 1px var(--sb-fg-muted)",
+    switch: "inset 0 0 0 1.5px var(--sb-control-edge), inset 0 1px 2px oklch(0 0 0 / 0.1)",
+    "switch-hover": "inset 0 0 0 1.5px var(--sb-fg-muted), inset 0 1px 2px oklch(0 0 0 / 0.1)",
+    "switch-checked": "inset 0 1px 2px oklch(0.2 0.06 152 / 0.3)",
+    "switch-thumb":
+      "0 0 0 0.5px oklch(0 0 0 / 0.12), 0 1px 2px oklch(0 0 0 / 0.25), 0 2px 4px -1px oklch(0 0 0 / 0.15)",
     tray: "inset 0 1px 2px oklch(0 0 0 / 0.35), inset 0 0 0 1px oklch(1 0 0 / 0.04)",
     pill: "0 0 0 1px oklch(1 0 0 / 0.1), inset 0 1px 0 oklch(1 0 0 / 0.08), 0 1px 3px oklch(0 0 0 / 0.4)",
     float:
@@ -281,6 +287,11 @@ export const shadow = {
     "primary-pressed": "inset 0 2px 3px oklch(0.2 0.06 152 / 0.3)",
     field: "inset 0 0 0 1px var(--sb-control-edge)",
     "field-hover": "inset 0 0 0 1px var(--sb-fg-muted)",
+    switch: "inset 0 0 0 1.5px var(--sb-control-edge), inset 0 1px 2px oklch(0 0 0 / 0.1)",
+    "switch-hover": "inset 0 0 0 1.5px var(--sb-fg-muted), inset 0 1px 2px oklch(0 0 0 / 0.1)",
+    "switch-checked": "inset 0 1px 2px oklch(0.2 0.06 152 / 0.3)",
+    "switch-thumb":
+      "0 0 0 0.5px oklch(0 0 0 / 0.12), 0 1px 2px oklch(0 0 0 / 0.25), 0 2px 4px -1px oklch(0 0 0 / 0.15)",
     tray: "inset 0 1px 2px oklch(0.3 0 0 / 0.08), inset 0 0 0 1px oklch(0.22 0 0 / 0.04)",
     pill: "0 0 0 1px oklch(0.22 0 0 / 0.07), 0 1px 2px oklch(0.3 0 0 / 0.1), 0 4px 8px -4px oklch(0.3 0 0 / 0.16)",
     float:

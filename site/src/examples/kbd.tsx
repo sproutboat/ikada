@@ -21,7 +21,7 @@ export const examples: Example[] = [
   {
     title: "In a hint",
     render: () => (
-      <p className="flex items-center gap-1.5 text-sb-sm text-fg-muted">
+      <p className="flex items-center gap-1.5 text-pretty text-sb-sm text-fg-muted">
         <Kbd>⌘</Kbd>
         <Kbd>K</Kbd>
         <span className="ms-1">to search sprouts</span>

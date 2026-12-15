@@ -10,7 +10,7 @@ import { SpinnerIcon } from "../lib/icons";
 
 export const buttonStyles = tv({
   base: [
-    "relative inline-flex min-w-0 max-w-full shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold",
+    "relative inline-flex min-w-0 max-w-full shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap font-semibold",
     pressMotion,
     // Optical alignment: the icon side gets 2px less padding than the text side.
     "has-[>svg:first-child:not(:only-child)]:ps-3 has-[>svg:last-child:not(:only-child)]:pe-3",
@@ -28,6 +28,14 @@ export const buttonStyles = tv({
       secondary:
         "bg-hover text-fg shadow-button hover:bg-[color-mix(in_oklch,var(--sb-hover),var(--sb-fg)_9%)] hover:shadow-button-hover active:shadow-button-pressed data-disabled:shadow-button",
       ghost: "bg-transparent text-fg-muted hover:bg-hover hover:text-fg",
+      subtle: "bg-transparent font-normal text-fg-muted hover:bg-hover hover:text-fg",
+      row: "justify-start rounded-md bg-transparent font-normal text-fg hover:bg-hover hover:text-fg aria-[current=true]:bg-hover",
+      text: "block h-auto min-h-0 max-w-full truncate bg-transparent p-0 font-mono font-normal text-fg shadow-none hover:bg-transparent aria-[current=true]:font-semibold",
+      "danger-ghost": "bg-transparent text-danger-fg hover:bg-danger-soft hover:text-danger-fg",
+      chip: "rounded-full bg-transparent font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--sb-hairline-strong)] hover:bg-hover hover:text-fg aria-pressed:bg-neutral-soft aria-pressed:font-semibold aria-pressed:text-fg aria-pressed:shadow-none",
+      link: "h-auto min-h-0 bg-transparent p-0 font-semibold text-fg underline underline-offset-2 shadow-none hover:text-brand-fg",
+      dashed:
+        "flex min-h-24 w-full flex-col items-center justify-center gap-1 border border-dashed border-hairline-strong bg-transparent p-4 text-center text-sb-sm font-normal whitespace-normal text-fg-muted shadow-none hover:bg-hover hover:text-fg",
       danger: [
         "bg-danger text-on-danger hover:bg-danger-hover",
         "shadow-[inset_0_1px_0_oklch(1_0_0/0.2),0_1px_2px_oklch(0.3_0.1_25/0.3),0_6px_14px_-6px_oklch(0.35_0.12_25/0.4)]",
@@ -36,12 +44,22 @@ export const buttonStyles = tv({
       ],
     },
     size: {
+      none: "",
       sm: "h-(--sb-control-h-sm) px-2.5 text-sb-sm",
       md: "h-(--sb-control-h) px-3.5 text-sb-base",
       lg: "h-11 px-4.5 text-sb-base",
+      row: "h-8 gap-2 px-2 text-sb-sm",
+      chip: "h-8 gap-1.5 px-3 text-sb-sm",
+      "chip-sm": "h-7 gap-1 px-2.5 font-mono text-sb-xs",
+    },
+    radius: {
+      md: "rounded-md",
+      xs: "rounded-xs",
+      sm: "rounded-sm",
+      xl: "rounded-xl",
     },
   },
-  defaultVariants: { variant: "secondary", size: "md" },
+  defaultVariants: { variant: "secondary", size: "md", radius: "md" },
 });
 
 /**

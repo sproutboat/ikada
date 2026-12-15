@@ -55,7 +55,7 @@ function load(slug: string): ComponentType {
           return { default: props ? () => <Block {...props} /> : Block };
         }),
       )
-    : () => <p className="text-fg-muted">This block has no preview.</p>;
+    : () => <p className="text-pretty text-fg-muted">This block has no preview.</p>;
   cache.set(slug, made);
   return made;
 }
@@ -64,7 +64,7 @@ function load(slug: string): ComponentType {
 function Loading() {
   return (
     <div className="grid h-full min-h-12 place-items-center rounded-xl bg-surface text-fg-muted" aria-busy="true">
-      <IkadaMark size={48} motion="none" loading className="ikm-spinner" title="Loading the preview" />
+      <IkadaMark size={48} motion="none" loading spinner title="Loading the preview" />
     </div>
   );
 }

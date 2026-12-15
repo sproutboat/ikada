@@ -470,7 +470,7 @@ function DataGroup() {
               <TableRow key={i}>
                 <TableCell>{i % 2 ? LONG_NAME : "J"}</TableCell>
                 <TableCell>{i % 2 ? LONG_EMAIL : "j@x.io"}</TableCell>
-                <TableCell className="tabular-nums">{(i % 2 ? HUGE : 1) * (i + 1) * 1234}</TableCell>
+                <TableCell tabular>{(i % 2 ? HUGE : 1) * (i + 1) * 1234}</TableCell>
                 <TableCell>
                   <Badge tone="danger">{i % 2 ? "Failed to deploy: quota exceeded" : "OK"}</Badge>
                 </TableCell>
@@ -483,7 +483,7 @@ function DataGroup() {
         <div className="flex flex-col gap-3">
           <Pagination page={page} pageCount={1_000_000} onPageChange={setPage} />
           <Pagination page={123456} pageCount={999999999} onPageChange={() => {}} siblings={2} />
-          <Pagination page={123456} pageCount={999999999} onPageChange={() => {}} compact />
+          <Pagination page={123456} pageCount={999999999} onPageChange={() => {}} size="compact" />
           <Pagination page={1} pageCount={0} onPageChange={() => {}} />
           <Pagination page={1} pageCount={1} onPageChange={() => {}} />
           <Pagination page={Number.NaN} pageCount={5} onPageChange={() => {}} />
@@ -842,7 +842,7 @@ export function Stress() {
   return (
     <TooltipProvider>
       <ToastProvider>
-        <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-3 bg-canvas p-3 text-fg" data-group={group}>
+        <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-3 bg-canvas p-3 text-fg" data-group={group}>
           <h1 className="text-sm font-bold">
             stress / {group} / {data}
           </h1>

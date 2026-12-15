@@ -122,7 +122,7 @@ function rootState(state: Toast.Root.State, flick: string | undefined, released:
     // on the way, while the rest of the deck closes the gap on the snappy spring. Reduced motion: no travel, a fade.
     swiped &&
       "[transition:transform_var(--swipe-ms,220ms)_var(--ease-out),opacity_var(--swipe-ms,220ms)_linear,height_var(--sb-duration-toast-out)_var(--ease-out)] motion-reduce:[transition:opacity_160ms_linear,height_var(--sb-duration-toast-out)_linear]",
-    state.swiping && "transition-none!",
+    state.swiping && "[transition:none]",
   );
 }
 
@@ -177,7 +177,7 @@ function CountBadge({ count }: { count: number }) {
   return (
     <span
       ref={ref}
-      className="inline-flex min-h-[18px] shrink-0 items-center rounded-full bg-well px-1.5 text-sb-xs font-semibold tabular-nums text-fg shadow-button"
+      className="inline-flex min-h-4.5 shrink-0 items-center rounded-full bg-well px-1.5 text-sb-xs font-semibold tabular-nums text-fg shadow-button"
     >
       <span aria-hidden="true">×{count}</span>
       <span className="sr-only">, {count} times</span>
@@ -217,7 +217,7 @@ function UndoButton({ undo, id }: { undo: ToastAction; id: string }) {
         )}
       >
         {/* Optical centring: the hook's bounding box sits 0.75px low of centre, so nudge it up. */}
-        <UndoIcon className="translate-x-[0.25px] -translate-y-[0.5px]" />
+        <UndoIcon style={{ transform: "translate(0.25px, -0.5px)" }} />
       </button>
     </Tooltip>
   );
@@ -287,7 +287,7 @@ function ProgressLine({ progress, tone }: { progress: number | undefined; tone: 
     <span
       aria-hidden="true"
       data-progress={shown ? "" : undefined}
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px]"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-0.75"
     >
       <span
         className={cn(

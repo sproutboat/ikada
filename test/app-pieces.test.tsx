@@ -279,7 +279,7 @@ describe("Pagination", () => {
     await expectClean(
       <>
         <Pagination page={6} pageCount={12} onPageChange={() => {}} />
-        <Pagination compact page={2} pageCount={3} onPageChange={() => {}} />
+        <Pagination size="compact" page={2} pageCount={3} onPageChange={() => {}} />
       </>,
     );
   });

@@ -26,11 +26,11 @@ export function Switch({ label, className, id, ref, ...props }: SwitchProps) {
       // A <label> does not name a role="switch" span, so name it by reference.
       aria-labelledby={label ? `${controlId}-label` : undefined}
       className={cn(
-        "group relative inline-flex h-6 w-10 shrink-0 items-center rounded-full bg-hover p-[3px]",
-        "shadow-[inset_0_0_0_1.5px_var(--sb-control-edge),inset_0_1px_2px_oklch(0_0_0/0.1)]",
+        "group relative inline-flex h-6 w-10 shrink-0 items-center rounded-full bg-hover p-0.75",
+        "shadow-switch",
         "transition-[background-color,box-shadow] duration-(--sb-duration-hover) ease-hover",
-        "hover:shadow-[inset_0_0_0_1.5px_var(--sb-fg-muted),inset_0_1px_2px_oklch(0_0_0/0.1)]",
-        "data-checked:bg-brand data-checked:shadow-[inset_0_1px_2px_oklch(0.2_0.06_152/0.3)] data-checked:hover:bg-brand-hover",
+        "hover:shadow-switch-hover",
+        "data-checked:bg-brand data-checked:shadow-switch-checked data-checked:hover:bg-brand-hover",
         // Pressing squishes the thumb; a disabled switch does not respond.
         "[&:active:not([data-disabled])]:[--sb-squish:1]",
         "data-disabled:cursor-not-allowed data-disabled:opacity-50",
@@ -43,8 +43,8 @@ export function Switch({ label, className, id, ref, ...props }: SwitchProps) {
       <BaseSwitch.Thumb
         data-slot="switch-thumb"
         className={cn(
-          "block size-[18px] rounded-full bg-fg-muted",
-          "shadow-[0_0_0_0.5px_oklch(0_0_0/0.12),0_1px_2px_oklch(0_0_0/0.25),0_2px_4px_-1px_oklch(0_0_0/0.15)]",
+          "block size-4.5 rounded-full bg-fg-muted",
+          "shadow-switch-thumb",
           // Squish toward the direction of travel: anchored on the side it leaves from.
           "origin-left data-checked:origin-right rtl:origin-right rtl:data-checked:origin-left",
           "scale-x-[calc(1+0.18*var(--sb-squish,0)*var(--sb-move))] scale-y-[calc(1-0.06*var(--sb-squish,0)*var(--sb-move))]",
