@@ -27,16 +27,20 @@ Pinned once here, so a bump is one decision (sproutboat/cloud#327). cli, cloud, 
 | oxfmt                     | 0.66.0                                                               |
 
 `.oxlintrc.json` runs oxlint's default rules (the correctness category) as errors, with unused disable directives
-reported, plus the Outtrue `recommended` preset. Existing Outtrue findings are recorded as per-rule `baseline`
-counts in `.oxlintrc.json` (54 findings in 25 files across 7 rules at adoption: `no-raw-values` 32,
-`no-template-classname` 8, `text-wrap` 6, `smart-punctuation` 4, `prefer-shorthand` 2, `no-important` 1,
+reported, plus the Outtrue `recommended` preset. `settings.outtrue.primitives` is `src/components` (the shadcn
+component folder relative to the nearest package.json: `src/components` at the root and `site/src/components` for the
+docs site package). Existing Outtrue findings are recorded as per-rule `baseline` counts in `.oxlintrc.json`
+(119 findings in 38 files across 13 rules at adoption: `layout-only-classname` 43, `no-raw-values` 32,
+`no-rebuilt-primitives` 16, `no-template-classname` 8, `text-wrap` 6, `smart-punctuation` 4, `index-in-sync` 2,
+`prefer-shorthand` 2, `no-boolean-variants` 2, `no-important` 1, `primitive-naming` 1, `closed-variants` 1, and
 `text-contrast` 1 warning); new findings fail, and a fixed finding requires lowering its baseline count. To list
 all Outtrue findings ignoring the baseline, run `OUTTRUE_BASELINE=off bunx oxlint -f json . | bunx outtrue-baseline`
 and update the counts in `.oxlintrc.json`. A genuine false positive gets an inline
 `oxlint-disable-next-line <rule> -- <reason>`. All 15 anti-slop rules (`tools/oxlint/anti-slop`, see its
 `PROVENANCE.md`) are on; add a rule to the config when its findings are at zero.
-`fixtures/` (consumer apps) is not linted; the `.astro` templates of the docs site are outside Oxlint, so Outtrue's
-ESLint Astro parser path is not wired. Type-aware rules (`oxlint-tsgolint`) come later, one rule at a time.
+`fixtures/` (consumer apps) is not linted. Oxlint checks Astro frontmatter/scripts (one `closed-variants` finding in
+`PageHead.astro`) but not `.astro` template markup, so Outtrue's ESLint Astro parser path is not wired. Type-aware
+rules (`oxlint-tsgolint`) come later, one rule at a time.
 
 ## Rules
 
