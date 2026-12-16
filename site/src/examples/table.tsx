@@ -25,7 +25,7 @@ const sprouts = [
 
 function Sortable() {
   const [sort, setSort] = useState<SortDirection | undefined>("asc");
-  const rows = sort === "desc" ? [...sprouts].reverse() : sprouts;
+  const rows = sort === "desc" ? sprouts.toReversed() : sprouts;
   return (
     <Table label="Sprouts">
       <TableHeader>

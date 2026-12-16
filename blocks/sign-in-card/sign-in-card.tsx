@@ -153,8 +153,9 @@ function SignIn({
           <Input
             type="email"
             name="email"
-            autoComplete="email"
+            autoComplete="username"
             inputMode="email"
+            required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
@@ -241,8 +242,10 @@ function Waitlist({
       <Field label="Email" error={errors.email}>
         <Input
           type="email"
+          name="email"
           autoComplete="email"
           inputMode="email"
+          required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"

@@ -25,20 +25,54 @@ export function setTheme(next: "light" | "dark", scope: HTMLElement = root): voi
 }
 
 function themeToggle(): void {
+  const media = matchMedia("(prefers-color-scheme: light)");
+  const stored = (): "light" | "dark" | null => {
+    try {
+      const value = localStorage.getItem("ikada-theme");
+      return value === "light" || value === "dark" ? value : null;
+    } catch {
+      return null;
+    }
+  };
   const sync = (): void => {
     const light = root.dataset.theme === "light";
     document
       .querySelectorAll("[data-theme-toggle]")
       .forEach((b) => b.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme"));
   };
+  let pinned = stored();
+  const followSystem = (): void => {
+    setTheme(media.matches ? "light" : "dark");
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    if (meta) meta.content = "light dark";
+    sync();
+  };
   sync();
+  media.addEventListener("change", () => {
+    if (pinned === null) followSystem();
+  });
+  addEventListener("storage", (e) => {
+    if (e.key !== "ikada-theme") return;
+    pinned = stored();
+    if (pinned) {
+      setTheme(pinned);
+      sync();
+    } else {
+      followSystem();
+    }
+  });
   document.addEventListener("click", (e) => {
     // SAFETY: a DOM click's target is the clicked element, or null.
     const b = (e.target as Element | null)?.closest("[data-theme-toggle]");
     if (!b) return;
     const next = root.dataset.theme === "light" ? "dark" : "light";
     setTheme(next);
-    localStorage.setItem("ikada-theme", next);
+    try {
+      localStorage.setItem("ikada-theme", next);
+    } catch {
+      // Private mode: the choice just does not persist.
+    }
+    pinned = next;
     sync();
   });
 }
