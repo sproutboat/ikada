@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>Sproutboat UI playground</title>
     <script>
       // Same contract as the Sproutboat dashboards: always stamp "light" or "dark" before first paint.
@@ -16,9 +17,12 @@
           saved = localStorage.getItem("sb-theme");
         } catch (e) {}
         var os = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        var t = q === "light" || q === "dark" ? q : saved === "light" || saved === "dark" ? saved : os;
+        var pinned = q === "light" || q === "dark" ? q : saved === "light" || saved === "dark" ? saved : null;
+        var t = pinned || os;
         document.documentElement.setAttribute("data-theme", t);
         document.documentElement.classList.toggle("dark", t === "dark");
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = pinned || "light dark";
       })();
     </script>
   </head>

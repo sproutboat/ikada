@@ -79,7 +79,7 @@ function box(I: Iso, x0: number, x1: number, y0: number, y1: number, z0: number,
 }
 /** convex hull of screen points (monotone chain): the silhouette of a convex solid from its two end circles */
 const hull = (pts: V[]): V[] => {
-  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const p = pts.toSorted((a, b) => a[0] - b[0] || a[1] - b[1]);
   const cross = (o: V, a: V, b: V): number => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const build = (list: V[]): V[] => {
     const out: V[] = [];
@@ -90,7 +90,7 @@ const hull = (pts: V[]): V[] => {
     out.pop();
     return out;
   };
-  return [...build(p), ...build(p.slice().reverse())];
+  return [...build(p), ...build(p.toReversed())];
 };
 /** a circle in the YZ plane at x */
 const yz = (I: Iso, x: number, cy: number, cz: number, r: number, t0 = 0, t1 = Math.PI * 2, n = 40): V[] =>

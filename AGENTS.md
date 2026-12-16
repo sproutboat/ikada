@@ -24,7 +24,7 @@ Pinned once here, so a bump is one decision (sproutboat/cloud#327). cli, cloud, 
 | outtrue                   | 1.1.0 (MIT)                                                          |
 | TypeScript                | 7.0.2                                                                |
 | lefthook                  | 2.1.14 (pre-commit: oxfmt on staged files, then whole-tree `oxlint`) |
-| oxfmt                     | 0.66.0                                                               |
+| oxfmt                     | 0.70.0                                                               |
 
 `.oxlintrc.json` runs oxlint's default rules (the correctness category) as errors, with unused disable directives
 reported, plus the Outtrue `recommended` preset. `settings.outtrue.primitives` is `src/components` (the shadcn
@@ -36,6 +36,10 @@ and `.oxlintrc.json` has no `baseline` entries, so new findings fail. A genuine 
 `fixtures/` (consumer apps) is not linted. Oxlint checks Astro frontmatter/scripts but not `.astro` template markup,
 so Outtrue's ESLint Astro parser path is not wired. Type-aware rules (`oxlint-tsgolint`) come later, one rule at a
 time.
+
+## Modern Web Guidance
+
+The `modern-web-guidance` skill is installed at user level for OpenCode and Claude Code. Before changing HTML, CSS or client-side JS, search its guides (`npx -y modern-web-guidance@latest search "<query>"`, then `retrieve <id>`) and prefer platform APIs over legacy patterns. `legacy-scan` is for broad audits, not focused fixes.
 
 ## Rules
 

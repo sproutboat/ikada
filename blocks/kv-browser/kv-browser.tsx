@@ -169,7 +169,7 @@ export function KvBrowser({
   onDelete,
   className,
 }: KvBrowserProps) {
-  const [entries, setEntries] = useState(() => [...initial].sort((a, b) => a.key.localeCompare(b.key)));
+  const [entries, setEntries] = useState(() => initial.toSorted((a, b) => a.key.localeCompare(b.key)));
   const [query, setQuery] = useState("");
   const [prefix, setPrefix] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(() => entries[0]?.key ?? null);
