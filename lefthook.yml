@@ -6,9 +6,9 @@ pre-commit:
     # `bun run fmt` rewrites in code, or a file gets formatted by the tree-wide run and never by the hook.
     format:
       glob: "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json,jsonc}"
-      run: bunx oxfmt --write --no-error-on-unmatched-pattern {staged_files}
+      run: bun fmt --no-script --staged
       stage_fixed: true
-    # Whole-tree, not staged-file-scoped: oxlint takes about a second here, and a lint issue anywhere should block
+    # Whole-tree, not staged-file-scoped: bun lint takes about a second here, and a lint issue anywhere should block
     # every commit, not just ones that happen to touch the file it is in.
     lint:
       glob: "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"

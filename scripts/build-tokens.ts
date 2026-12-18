@@ -17,8 +17,8 @@ const outputs = [
 ];
 
 const format = (path: string): void => {
-  const run = spawnSync(join(repo, "node_modules/.bin/oxfmt"), ["--write", path], { cwd: repo, stdio: "inherit" });
-  if (run.status !== 0) throw new Error(`oxfmt failed on ${path}`);
+  const run = spawnSync(process.execPath, ["fmt", "--no-script", path], { cwd: repo, stdio: "inherit" });
+  if (run.status !== 0) throw new Error(`bun fmt failed on ${path}`);
 };
 
 const strip = (s: string): string =>
