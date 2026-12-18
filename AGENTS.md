@@ -7,7 +7,7 @@
 Bun is the package manager (`bun.lock` is committed; CI uses `--frozen-lockfile`).
 
 - `bun run check`: `tokens:check`, `typecheck`, `lint` and `test`. Run it before every commit.
-- `bun run fmt` / `fmt:check`: oxfmt, 120 columns. CI gates on `fmt:check`.
+- `bun run fmt` / `fmt:check`: `bun fmt`, 120 columns. CI gates on `fmt:check`.
 - `bun run playground`: gallery and dashboard sandbox at :5180.
 - `bun run e2e`: Playwright against the playground at 390px and 1440px, light and dark.
 - `bun run site` / `site:build`: the docs site and shadcn registry in `site/` (see site/README.md). The registry is generated from `src/` by `scripts/build-registry.ts`; never edit registry JSON by hand.
@@ -15,27 +15,28 @@ Bun is the package manager (`bun.lock` is committed; CI uses `--frozen-lockfile`
 
 ## Tooling
 
-Pinned once here, so a bump is one decision (sproutboat/cloud#327). cli, cloud, packages and ikada use the same oxlint and
-`@oxlint/plugins`. They are exact versions in `package.json`, and CI installs from the lockfile.
+Pinned once here, so a bump is one decision (sproutboat/cloud#327). CI pins Bun 1.5.0; cli, cloud, packages and ikada
+share `@oxlint/plugins` for the custom JS plugin rules loaded by `bun lint`. Exact versions live in `package.json`, and
+CI installs from the lockfile.
 
-| Tool                      | Pin                                                                  |
-| ------------------------- | -------------------------------------------------------------------- |
-| oxlint, `@oxlint/plugins` | 1.97.0                                                               |
-| outtrue                   | 1.1.0 (MIT)                                                          |
-| TypeScript                | 7.0.2                                                                |
-| lefthook                  | 2.1.14 (pre-commit: oxfmt on staged files, then whole-tree `oxlint`) |
-| oxfmt                     | 0.70.0                                                               |
+| Tool              | Pin                                                                 |
+| ----------------- | ------------------------------------------------------------------- |
+| Bun               | 1.5.0                                                               |
+| `@oxlint/plugins` | 1.97.0                                                              |
+| outtrue           | 1.1.0 (MIT)                                                         |
+| TypeScript        | 7.0.2 (kept for `scripts/build-dist.ts` declarations)               |
+| lefthook          | 2.1.14 (pre-commit: `bun fmt --staged`, then whole-tree `bun lint`) |
 
-`.oxlintrc.json` runs oxlint's default rules (the correctness category) as errors, with unused disable directives
-reported, plus the Outtrue `recommended` preset. `settings.outtrue.primitives` is `src/components` (the shadcn
-component folder relative to the nearest package.json: `src/components` at the root and `site/src/components` for the
-docs site package). The Outtrue baseline is empty: all 119 adoption findings in 38 files across 13 rules were fixed,
-and `.oxlintrc.json` has no `baseline` entries, so new findings fail. A genuine false positive gets an inline
+`bun check` replaces `tsc --noEmit` for the typecheck script; TypeScript stays for the dist build. `bun lint` reads
+`.oxlintrc.json`, runs the correctness rules as errors with unused disable directives reported, plus the Outtrue
+`recommended` preset. `settings.outtrue.primitives` is `src/components` (the shadcn component folder relative to the
+nearest package.json: `src/components` at the root and `site/src/components` for the docs site package). The Outtrue
+baseline is empty: all 119 adoption findings in 38 files across 13 rules were fixed, and `.oxlintrc.json` has no
+`baseline` entries, so new findings fail. A genuine false positive gets an inline
 `oxlint-disable-next-line <rule> -- <reason>`. All 15 anti-slop rules (`tools/oxlint/anti-slop`, see its
 `PROVENANCE.md`) are on; add a rule to the config when its findings are at zero.
-`fixtures/` (consumer apps) is not linted. Oxlint checks Astro frontmatter/scripts but not `.astro` template markup,
-so Outtrue's ESLint Astro parser path is not wired. Type-aware rules (`oxlint-tsgolint`) come later, one rule at a
-time.
+`fixtures/` (consumer apps) is not linted. `bun lint` checks Astro frontmatter/scripts but not `.astro` template
+markup, so Outtrue's ESLint Astro parser path is not wired. Type-aware rules come later, one rule at a time.
 
 ## Modern Web Guidance
 
