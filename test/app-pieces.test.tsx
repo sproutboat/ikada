@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { ComponentProps, ReactElement } from "react";
 import {
   Avatar,
+  Button,
   Breadcrumbs,
   CodeBlock,
   DescriptionList,
@@ -17,6 +18,7 @@ import {
   RadioGroup,
   SegmentedControl,
   SensitiveInput,
+  SwitchPanel,
   Sidebar,
   SidebarItem,
   SidebarNav,
@@ -125,6 +127,18 @@ describe("Avatar", () => {
   test("a clean render", async () => {
     await expectClean(<Avatar name="andrea" size="lg" />);
   });
+});
+
+test("SwitchPanel exposes one view to assistive technology", async () => {
+  await expectClean(
+    <SwitchPanel
+      value="live"
+      items={[
+        { value: "live", content: <p>Current deployment</p> },
+        { value: "history", content: <Button>Compare releases</Button> },
+      ]}
+    />,
+  );
 });
 
 describe("SegmentedControl", () => {

@@ -377,6 +377,7 @@ The character is **Afloat**: the raft takes your weight. Rules (Apple HIG spring
 - **Durations.** Press 90ms. Tooltip 150 in, 100 out. Popup fade 140 in, 110 out. Dialog fade 220 in, 150 out. Toast fade 300 in, 110 out. Focus wake 520ms.
 - **Scale and origin.** Layers enter from scale 0.96 (never lower) with the origin at the trigger (`origin-(--transform-origin)`). Dialogs scale from their center. Buttons press to 0.97.
 - **Tooltips are warm.** The provider waits 450ms, then neighbours open with no delay and no animation for 300ms.
+- **SwitchPanel.** Keep related views in the same grid cell so the tallest reserves the space. The outgoing view becomes inert at once. Choose `fade` for status badges that change in place. The default `subtle` preset fades a view in with a 4px rise, keeping code lines together. Use `stagger` for short groups of text. Elements rise 10px in sequence while media moves as one piece. Both reduced-motion settings switch views immediately. Use Tabs for a tablist with its own keyboard and focus semantics.
 - **Keyboard opens do not animate.** A menu, select, popover or dialog opened with a key press (or Enter on a trigger) sets `data-sb-instant` and skips the transition; ⌘K-style palettes do not animate at all.
 - **Implementation.** CSS transitions with Base UI's `data-starting-style` and `data-ending-style` (its `@starting-style`), so every transition can be interrupted. Keyframes only for one-shot effects that are never interrupted: the focus wake (`sb-wake`), the checkbox bob (`sb-bob`), the sprout (`sb-sprout`, `sb-sprout-ring`) and the skeleton breath (`sb-breathe`), all in theme.css. Only `opacity`, `scale`, `translate` and colors move. Transitions name their properties, never `all`. Hover styles sit behind `(hover: hover)`.
 - **Reduced motion.** Substitute, never remove. `--sb-move` drops to 0, so every `--sb-scale-*` becomes 1, `--sb-offset-*` becomes 0 and toasts fade in place; every spring collapses to a 160ms ease-out with no overshoot (the pebble and the switch thumb glide instead of springing); opacity and colour fades stay (durations are not zeroed); the focus wake fades without spreading; the spinner stops. `data-motion="reduce"` on `<html>` does the same from an app setting.
@@ -411,6 +412,16 @@ The character is **Afloat**: the raft takes your weight. Rules (Apple HIG spring
 | `--sb-scale-icon`                                                              | 0.25                                                                                | 1 (no scale)                 |
 
 <!-- tokens:motion:end -->
+
+## Illustrations
+
+Choose the drawing by the question the reader needs to answer. Keep the main subject legible at phone width.
+
+- **Brand artwork.** Use chart contours and waterlines on wide surfaces. Leave calm space behind type and controls. Use the supplied mark, including its waterline, at every size.
+- **Architecture.** Draw modules on a shared isometric grid with two horizontal units per vertical unit. Use neutral faces, hairlines and soft contact shadows. Reserve accent colours for the path or component being discussed. Label real components and keep labels horizontal.
+- **Interactive examples.** Show one behaviour per interaction. Keep the relevant state visible through the transition. A counter, for example, can dim during a restart while its value stays readable. Use ordinary buttons with accessible names and announce results to assistive technology. Identify simulations and keep them separate from live data.
+- **Measurements.** Use flat bars with a common baseline, units beside the values and the test conditions nearby. Indicate the direction of improvement in words. Link to the method and include the tradeoffs.
+- **Verification.** Use theme tokens throughout. Check light and dark at 390px and 1440px. The static state must explain the drawing without animation. Respect both reduced-motion preferences, give informative figures a text equivalent and hide decorative details from assistive technology.
 
 ## Toasts
 
