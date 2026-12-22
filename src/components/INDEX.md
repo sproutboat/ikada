@@ -34,6 +34,7 @@
 - StatusDot: ikada status-dot component. `./status-dot.tsx`
 - StatusGlyph: ikada status-glyph component. `./status-glyph.tsx`
 - Switch: ikada switch component. `./switch.tsx`
+- SwitchPanel: controlled views with a stable height. `./switch-panel.tsx`
 - Table: ikada table component. `./table.tsx`
 - Tabs: ikada tabs component. `./tabs.tsx`
 - Textarea: ikada textarea component. `./textarea.tsx`

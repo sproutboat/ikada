@@ -1,4 +1,5 @@
 import { springDuration, springLinear } from "../src/lib/spring";
+import { panelLayout, panelMotion } from "./switch-panel";
 import { contrast } from "./color";
 import { minRatio, pairs } from "./pairs";
 import type { PairKind } from "./pairs";
@@ -257,6 +258,16 @@ ${reducedVars()}
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
+}
+
+/* SwitchPanel keeps its views in the same grid cell. */
+${Object.entries(panelLayout)
+  .map(([selector, rules]) => block(selector, rules))
+  .join("\n")}
+@media (prefers-reduced-motion: no-preference) {
+${Object.entries(panelMotion)
+  .map(([selector, rules]) => block(selector, rules, "  "))
+  .join("\n")}
 }
 
 ${renderMotionPrimitives()}

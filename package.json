@@ -1,6 +1,6 @@
 {
   "name": "@sproutboat/ikada",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Sproutboat design system: tokens and React components on Base UI and Tailwind v4. Compiled ESM, shadcn registry, light by default with a .dark class.",
   "keywords": [
     "base-ui",
@@ -184,6 +184,10 @@
     "./switch": {
       "types": "./dist/components/switch.d.ts",
       "default": "./dist/components/switch.js"
+    },
+    "./switch-panel": {
+      "types": "./dist/components/switch-panel.d.ts",
+      "default": "./dist/components/switch-panel.js"
     },
     "./table": {
       "types": "./dist/components/table.d.ts",

@@ -2,8 +2,11 @@
 
 ## Unreleased
 
+## 0.4.0
+
 ### Added
 
+- **`SwitchPanel`** keeps each view mounted and reserves space for the tallest view. Inactive views are inert. Choose `fade`, `subtle` or `stagger`. All three respect reduced motion. The same styles ship in the theme and the registry.
 - **A teal accent: `teal-fg`, `teal-soft` and `teal-dot`** (Tailwind `bg-teal-dot`, `text-teal-fg` and so on, dark and light). A fifth hue (200) for telling parts, series or tags apart in a figure; it carries no status meaning. Contrast is asserted like the other families (text 4.5:1 on surface, canvas, floating layers and its soft fill; the dot 3:1 on surface, canvas and well), and a test keeps it at least 45 degrees from green and amber and 40 from blue.
 
 ### Fixed

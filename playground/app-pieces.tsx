@@ -9,6 +9,7 @@ import { Pagination } from "../src/components/pagination";
 import { RadioGroup } from "../src/components/radio-group";
 import { SegmentedControl } from "../src/components/segmented-control";
 import { SensitiveInput } from "../src/components/sensitive-input";
+import { SwitchPanel } from "../src/components/switch-panel";
 import { Row, Section } from "./parts";
 
 /** Stands in for a router's link component: the adapter hands it the element and ikada merges its props. */
@@ -25,6 +26,7 @@ const themes = [
 /** The pieces the Community dashboard needs on top of the first batch. */
 export function AppPiecesSection() {
   const [theme, setTheme] = useState("system");
+  const [preset, setPreset] = useState<NonNullable<ComponentProps<typeof SwitchPanel>["preset"]>>("stagger");
   const [page, setPage] = useState(6);
   const [retention, setRetention] = useState("30");
   return (
@@ -44,17 +46,35 @@ export function AppPiecesSection() {
         <Avatar name="member" />
         <Avatar name="deletable" size="lg" />
       </Row>
-      <Row label="SegmentedControl: a click on the selected segment keeps it selected; arrow keys move">
+      <Row label="SegmentedControl and SwitchPanel">
         <div className="w-full max-w-xs">
           <SegmentedControl aria-label="Theme" options={themes} value={theme} onValueChange={setTheme} />
+          <SwitchPanel
+            className="mt-3 text-sb-base"
+            value={theme}
+            preset={preset}
+            items={themes.map(({ value, label }) => ({
+              value,
+              content: (
+                <>
+                  <strong className="block">{label}</strong>
+                  <p>{value === "system" ? "Follow the device setting." : `Use the ${value} theme on this device.`}</p>
+                </>
+              ),
+            }))}
+          />
         </div>
-        <div className="w-full max-w-48">
+        <div className="w-full max-w-xs">
           <SegmentedControl
-            aria-label="Density"
+            aria-label="Panel motion"
             size="sm"
-            options={themes.slice(0, 2)}
-            value="light"
-            onValueChange={() => {}}
+            options={[
+              { value: "stagger", label: "Stagger" },
+              { value: "fade", label: "Fade" },
+              { value: "subtle", label: "Subtle" },
+            ]}
+            value={preset}
+            onValueChange={setPreset}
           />
         </div>
       </Row>

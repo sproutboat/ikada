@@ -59,6 +59,15 @@ describe("shadcn registry", () => {
     expect(generic.map((i) => i.name)).toEqual([]);
   });
 
+  test("the SwitchPanel registry item includes its layout and motion via the theme", () => {
+    const panel = registry.items.find((item) => item.name === "switch-panel");
+    expect(panel?.registryDependencies).toContain(`${URL}/theme.json`);
+    const css = registry.items.find((item) => item.name === "theme")?.css ?? {};
+    expect(css[':where([data-slot="switch-panel"])']).toEqual({ display: "grid" });
+    const motion = css["@media (prefers-reduced-motion: no-preference)"];
+    expect(Object.keys(motion ?? {}).some((key) => key.includes('[data-slot="switch-panel-item"]'))).toBe(true);
+  });
+
   test("the theme ships the Afloat springs, keyframes and the reduced-motion substitutes", () => {
     const theme = registry.items.find((i) => i.name === "theme");
     const css = theme?.css ?? {};

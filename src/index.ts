@@ -54,6 +54,8 @@ export type { StatusDotProps } from "./components/status-dot";
 export type { Status } from "./components/status";
 export { Switch } from "./components/switch";
 export type { SwitchProps } from "./components/switch";
+export { SwitchPanel } from "./components/switch-panel";
+export type { SwitchPanelItem, SwitchPanelProps } from "./components/switch-panel";
 export { Tabs, TabsList, TabsPanel, TabsTab } from "./components/tabs";
 export { InlineConfirm, useInlineConfirm } from "./components/inline-confirm";
 export type { InlineConfirmProps } from "./components/inline-confirm";

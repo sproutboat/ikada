@@ -87,3 +87,61 @@ for (const width of widths) {
     });
   }
 }
+
+test("SwitchPanel keeps its height through interrupted switches and respects both motion settings", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/?view=light");
+  await page.waitForLoadState("networkidle");
+  const section = page
+    .locator("section")
+    .filter({ has: page.locator('[data-section="Account and app pieces"]') })
+    .last();
+  const panel = section.locator('[data-slot="switch-panel"]');
+  const current = panel.locator('[data-slot="switch-panel-item"]:not([inert])');
+  const height = await panel.evaluate((el) => el.getBoundingClientRect().height);
+  const light = section.getByRole("button", { name: "Light", exact: true }).first();
+  const dark = section.getByRole("button", { name: "Dark", exact: true }).first();
+  await light.hover();
+  await light.click();
+  const transitions = () => panel.evaluate((el) => el.getAnimations({ subtree: true }).length);
+  expect(await transitions()).toBeGreaterThan(0);
+  await dark.click();
+  await expect(current).toHaveCount(1);
+  await expect(current).toHaveText(/Use the dark theme/);
+  await expect.poll(transitions).toBe(0);
+  expect(await panel.evaluate((el) => el.getBoundingClientRect().height)).toBe(height);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await light.click();
+  await expect(current).toHaveText(/Use the light theme/);
+  expect(await transitions()).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => {
+    document.documentElement.dataset.motion = "reduce";
+  });
+  await dark.click();
+  await expect(current).toHaveText(/Use the dark theme/);
+  expect(await transitions()).toBe(0);
+});
+
+for (const preset of ["Fade", "Subtle"]) {
+  test(`SwitchPanel ${preset} moves the view as one piece`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/?view=light");
+    const panel = page.locator('[data-slot="switch-panel"]');
+    await page.getByRole("button", { name: preset, exact: true }).click();
+    await expect(panel).toHaveAttribute("data-preset", preset.toLowerCase());
+    const inactive = panel.locator('[data-slot="switch-panel-item"][inert]').first();
+    await expect(inactive).toHaveCSS("opacity", "0");
+    await expect(inactive).toHaveCSS("translate", preset === "Fade" ? "none" : "0px 4px");
+    await expect(inactive).toHaveCSS("filter", "none");
+    await expect(inactive.locator("strong")).toHaveCSS("transition-duration", "0s");
+    await page.getByRole("group", { name: "Theme", exact: true }).getByRole("button", { name: "Dark" }).click();
+    const current = panel.locator('[data-slot="switch-panel-item"]:not([inert])');
+    await expect(current).toHaveText(/Use the dark theme/);
+    await expect(current).toHaveCSS("opacity", "1");
+    await expect(current).toHaveCSS("translate", "none");
+  });
+}

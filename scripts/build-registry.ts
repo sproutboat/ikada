@@ -27,6 +27,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { dirname, join, posix } from "node:path";
 import { parseArgs } from "node:util";
 import pkg from "../package.json" with { type: "json" };
+import { panelLayout, panelMotion } from "../tokens/switch-panel";
 import { CATEGORIES, DOCS, TEXT } from "./registry-meta";
 import {
   motionAtProperties,
@@ -403,6 +404,8 @@ export function themeItem(): RegistryItem {
     // as `--x: var(--x)`, a self-reference. Colours are mirrored as --color-sb-*, which is harmless.
     cssVars: { theme: themeVars, light: colors(light), dark: colors(dark) },
     css: {
+      ...panelLayout,
+      "@media (prefers-reduced-motion: no-preference)": panelMotion,
       // Registered properties and keyframes for the focus wake, the checkbox bob, the sprout and the skeleton breath.
       ...Object.fromEntries(Object.entries(motionAtProperties).map(([name, d]) => [`@property ${name}`, d])),
       ...Object.fromEntries(Object.entries(motionKeyframes).map(([name, k]) => [`@keyframes ${name}`, k.frames])),

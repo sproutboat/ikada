@@ -30,6 +30,7 @@ export const CATEGORIES: CategoryMap = {
   "page-header": ["navigation", "layout"],
   pagination: ["navigation"],
   sidebar: ["navigation", "layout"],
+  "switch-panel": ["layout"],
   tabs: ["navigation"],
   // Overlays
   dialog: ["overlays"],
