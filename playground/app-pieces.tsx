@@ -5,6 +5,7 @@ import { CodeBlock } from "../src/components/code-block";
 import { DescriptionList } from "../src/components/description-list";
 import { Field } from "../src/components/field";
 import { Link } from "../src/components/link";
+import { OTPField } from "../src/components/otp-field";
 import { Pagination } from "../src/components/pagination";
 import { RadioGroup } from "../src/components/radio-group";
 import { SegmentedControl } from "../src/components/segmented-control";
@@ -119,6 +120,20 @@ export function AppPiecesSection() {
         </Field>
         <Field label="Password (invalid)" error="Use at least 12 characters.">
           <SensitiveInput defaultValue="short" />
+        </Field>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Authenticator code" description="Verifies after the sixth digit. Paste works.">
+          <OTPField aria-label="Authenticator code" />
+        </Field>
+        <Field label="Authenticator code (wrong)" error="That code is not right. Try the current one.">
+          <OTPField defaultValue="123456" />
+        </Field>
+        <Field label="Read-only while it checks">
+          <OTPField defaultValue="482913" readOnly />
+        </Field>
+        <Field label="Backup code (letters, 8 characters)">
+          <OTPField length={8} groupSize={4} validationType="alphanumeric" />
         </Field>
       </div>
       <Row label="DescriptionList: inline (side by side from 32rem of its own width) and stacked">

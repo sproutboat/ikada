@@ -19,6 +19,7 @@ export const CATEGORIES: CategoryMap = {
   input: ["forms"],
   textarea: ["forms"],
   label: ["forms"],
+  "otp-field": ["forms"],
   "radio-group": ["forms"],
   select: ["forms"],
   "segmented-control": ["forms"],
@@ -93,6 +94,11 @@ export const TEXT: TextMap = {
   all: {
     title: "All ikada components",
     description: "Every ikada component, its helpers and the theme, installed under components/ikada.",
+  },
+  "otp-field": {
+    title: "OTP field",
+    description:
+      "A one-time code with one box per character: typed, pasted or autofilled, with a callback when the last box fills.",
   },
   breadcrumbs: {
     description: "A breadcrumb trail for the org, project and environment you are in, collapsing on narrow screens.",

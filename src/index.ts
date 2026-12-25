@@ -94,6 +94,8 @@ export { Meter, UsageMeter, usageState } from "./components/meter";
 export type { MeterProps, MeterTone, UsageMeterProps } from "./components/meter";
 export { MetricTile } from "./components/metric-tile";
 export type { MetricDelta, MetricTileProps } from "./components/metric-tile";
+export { OTPField } from "./components/otp-field";
+export type { OTPFieldProps } from "./components/otp-field";
 export { PageHeader, PageTab, PageTabs } from "./components/page-header";
 export type { PageHeaderProps, PageTabProps } from "./components/page-header";
 export {
