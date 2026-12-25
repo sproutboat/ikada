@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- **`OTPField`**, a one-time code with one box per character, built on Base UI's OTP Field. Typing moves on, backspace steps back, a pasted "123 456" keeps its digits, and a browser or password-manager autofill (`autocomplete="one-time-code"` on the first box) fills all of them. `onValueComplete` fires after the last box, which is the moment to verify. `groupSize` leaves a wider gap after every third box. Put it in a `Field` for the label and error.
+- **`SunIcon`, `MoonIcon` and `MonitorIcon`**, for a theme switch (light, dark, system).
+
 ### Fixed
 
 - `SettingsIcon` is a cog. It was a circle with eight rays, which reads as a sun.

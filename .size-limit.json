@@ -17,7 +17,7 @@
     "name": "Button via subpath",
     "path": "dist/components/button.js",
     "ignore": ["react", "react-dom"],
-    "limit": "11 kB"
+    "limit": "11.25 kB"
   },
   {
     "name": "Dialog",

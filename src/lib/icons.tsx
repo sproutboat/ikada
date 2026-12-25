@@ -417,3 +417,20 @@ export const FilterIcon = (props: IconProps) => (
     <path d="M2.5 3.5h11L9.5 8.5v4l-3-1.5v-2.5z" />
   </Icon>
 );
+export const SunIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="8" cy="8" r="2.75" />
+    <path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1" />
+  </Icon>
+);
+export const MoonIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M13.25 9.4A5.5 5.5 0 0 1 6.6 2.75a5.5 5.5 0 1 0 6.65 6.65z" />
+  </Icon>
+);
+export const MonitorIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <rect x="2" y="2.5" width="12" height="8.5" rx="1.5" />
+    <path d="M6 13.5h4M8 11v2.5" />
+  </Icon>
+);

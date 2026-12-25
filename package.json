@@ -133,6 +133,10 @@
       "types": "./dist/components/metric-tile.d.ts",
       "default": "./dist/components/metric-tile.js"
     },
+    "./otp-field": {
+      "types": "./dist/components/otp-field.d.ts",
+      "default": "./dist/components/otp-field.js"
+    },
     "./page-header": {
       "types": "./dist/components/page-header.d.ts",
       "default": "./dist/components/page-header.js"

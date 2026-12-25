@@ -20,6 +20,7 @@
 - Link: ikada link component. `./link.tsx`
 - Meter: ikada meter component. `./meter.tsx`
 - MetricTile: ikada metric-tile component. `./metric-tile.tsx`
+- OTPField: a one-time code, one box per character. `./otp-field.tsx`
 - PageHeader: ikada page-header component. `./page-header.tsx`
 - Pagination: ikada pagination component. `./pagination.tsx`
 - Popover: ikada popover component. `./popover.tsx`
