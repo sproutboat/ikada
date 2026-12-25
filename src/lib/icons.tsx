@@ -179,8 +179,8 @@ export const CardIcon = (props: IconProps) => (
 );
 export const SettingsIcon = (props: IconProps) => (
   <Icon {...props}>
-    <circle cx="8" cy="8" r="2" />
-    <path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M3.8 3.8l1 1M11.2 11.2l1 1M12.2 3.8l-1 1M4.8 11.2l-1 1" />
+    <path d="M6.76 3.47L7.08 1.87L8.92 1.87L9.24 3.47L10.33 3.92L11.68 3.01L12.99 4.32L12.08 5.67L12.53 6.76L14.13 7.08L14.13 8.92L12.53 9.24L12.08 10.33L12.99 11.68L11.68 12.99L10.33 12.08L9.24 12.53L8.92 14.13L7.08 14.13L6.76 12.53L5.67 12.08L4.32 12.99L3.01 11.68L3.92 10.33L3.47 9.24L1.87 8.92L1.87 7.08L3.47 6.76L3.92 5.67L3.01 4.32L4.32 3.01L5.67 3.92Z" />
+    <circle cx="8" cy="8" r="1.8" />
   </Icon>
 );
 export const ActivityIcon = (props: IconProps) => (
