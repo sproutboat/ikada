@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- `SettingsIcon` is a cog. It was a circle with eight rays, which reads as a sun.
+
 ## 0.4.0
 
 ### Added
