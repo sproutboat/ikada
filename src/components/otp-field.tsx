@@ -56,6 +56,8 @@ export function OTPField({
           key={index}
           data-slot="otp-field-input"
           autoFocus={autoFocus && index === 0}
+          // The label points at the first box only until the client takes over, so the rest need a name of their own.
+          aria-label={index > 0 ? `Character ${index + 1} of ${length}` : undefined}
           className={cn(
             "h-12 w-full min-w-0 max-w-10.5 flex-1 px-0 text-center font-mono text-sb-lg",
             fieldSurface,

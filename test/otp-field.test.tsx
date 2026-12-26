@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { useState } from "react";
+import { renderToString } from "react-dom/server";
 import { Button, Field, OTPField } from "../src";
 
 afterEach(cleanup);
@@ -121,6 +122,15 @@ describe("OTPField", () => {
     );
     const gapped = boxes().map((b) => b.className.includes("me-2.5"));
     expect(gapped).toEqual([false, false, true, false, false, false]);
+  });
+
+  test("every box after the first has its own name in server-rendered markup", () => {
+    const html = renderToString(
+      <Field label="Code">
+        <OTPField />
+      </Field>,
+    );
+    for (const n of [2, 3, 4, 5, 6]) expect(html).toContain(`aria-label="Character ${n} of 6"`);
   });
 
   test("has no serious axe violations, empty or with an error", async () => {
