@@ -25,12 +25,12 @@ const fullTitle = title === "ikada" ? "ikada: the Sproutboat design system" : `$
 // The canonical address is the one the sitemap lists: no index.html, no .html (the build writes files, and the asset server serves both spellings).
 const canonicalUrl = new URL(Astro.url.pathname.replace(/index\.html$/, "").replace(/\.html$/, ""), Astro.site).href;
 // The social card is rendered by sproutboat.com (web/src/data/og.ts there): one card for the whole app.
-const ogImageUrl = "https://sproutboat.com/og/ikada.png";
+const ogImageUrl = "https://sproutboat.com/og/ikada.png?v=n38";
 const here = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
 const isCurrent = (h: string): boolean => here === h.replace(/\/$/, "");
 const searchPages = sideNav.flatMap((g) => g.links.map((l) => ({ group: g.heading, label: l.label, href: l.href })));
 const SPROUT_LEAF =
-  "M1.92 15A8.4 8.4 0 0 1 2.8 8.4A11 11 0 0 1 10.73 15ZM11.36 15A16 16 0 0 1 20.8 3.2A11.5 11.5 0 0 1 21.28 15ZM11.4 21A8.4 8.4 0 0 1 2.51 16.5L11.23 16.5A11 11 0 0 1 11.4 21ZM11.4 21A16 16 0 0 1 11.16 16.5L20.31 16.5A11.5 11.5 0 0 1 11.4 21ZM11.4 21L11.23 16.5L11.16 16.5Z";
+  "M1 20.75H4.57C5.5 8.13 14.9 1 26.98 1Q29 1 28.76 3.03C27.83 11.39 22.16 15.88 14.19 16.95Q16.68 11.41 22.78 6.28C14.93 9.16 10.49 15.57 8.96 24.96L12.38 21C19.5 21 23.38 17.4 30.15 17.4Q31.84 17.4 30.92 18.83L25.57 27.1Q23.7 30 20.25 30H10.7C5.26 30 1 26.4 1 20.75Z";
 ---
 
 <!doctype html>
@@ -49,11 +49,12 @@ const SPROUT_LEAF =
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={fullTitle} />
+    <meta property="og:image:alt" content="ikada, the Sproutboat design system" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content="ikada, the Sproutboat design system" />
     <meta name="color-scheme" content="light dark" />
     <link rel="preload" href={figtreeUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
@@ -131,7 +132,7 @@ const SPROUT_LEAF =
         <span class="mark"><IkadaMark size={26} motion="interactive" /></span><span class="word">ikada</span>
       </a>
       <a class="family-mobile" href="/" aria-label="Sproutboat home">
-        <svg class="family-leaf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={SPROUT_LEAF} fill="currentColor" /></svg>
+        <svg class="family-leaf" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d={SPROUT_LEAF} fill="currentColor" /></svg>
         <span>Sproutboat</span>
         <span class="family-arrow" aria-hidden="true">↗</span>
       </a>
@@ -139,7 +140,7 @@ const SPROUT_LEAF =
         {topNav.map((l) => <a href={l.href} aria-current={l.match(here) ? "page" : undefined}>{l.label}</a>)}
         <span class="vsep" aria-hidden="true"></span>
         <a class="family" href="/" aria-label="Sproutboat home">
-          <svg class="family-leaf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={SPROUT_LEAF} fill="currentColor" /></svg>
+          <svg class="family-leaf" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d={SPROUT_LEAF} fill="currentColor" /></svg>
           <span>Sproutboat</span>
           <span class="family-arrow" aria-hidden="true">↗</span>
         </a>
